@@ -138,7 +138,7 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-5 pb-10 space-y-5">
+    <div className="max-w-5xl mx-auto px-6 sm:px-8 lg:px-10 py-8 sm:py-10 space-y-7">
       <header>
         <h1 className="text-2xl font-extrabold text-[var(--text)]">Pengaturan</h1>
         <p className="text-sm text-[var(--text-muted)]">

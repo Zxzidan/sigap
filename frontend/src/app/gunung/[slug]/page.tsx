@@ -76,7 +76,7 @@ export default function VolcanoDetailPage({
   }
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-5 pb-10 space-y-5">
+    <div className="max-w-5xl mx-auto px-6 sm:px-8 lg:px-10 py-8 sm:py-10 space-y-7">
       <div className="flex items-center justify-between">
         <Link
           href="/beranda"

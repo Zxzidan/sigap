@@ -78,7 +78,7 @@ function MapPageInner() {
   };
 
   return (
-    <div className="flex flex-col h-[calc(100vh-3.5rem)] w-full">
+    <div className="flex flex-col h-[calc(100vh-4rem)] w-full">
       {/* Top Filter & Accessibility Toggle Bar */}
       <div className="p-3 bg-[var(--surface)] border-b border-[var(--border)] space-y-2.5 z-10">
         <div className="flex items-center gap-2">

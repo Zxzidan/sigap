@@ -46,7 +46,7 @@ export default function LearnPage() {
   );
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-5 pb-10 space-y-5">
+    <div className="max-w-5xl mx-auto px-6 sm:px-8 lg:px-10 py-8 sm:py-10 space-y-7">
       <header className="space-y-1">
         <div className="flex items-center gap-2 text-[var(--brand)] text-xs font-bold uppercase tracking-wider">
           <BookOpen className="h-4 w-4" />
