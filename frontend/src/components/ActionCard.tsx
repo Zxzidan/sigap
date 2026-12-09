@@ -90,14 +90,15 @@ export function ActionCard({ card, isOffline = false }: ActionCardProps) {
     <>
       <section
         aria-label="Kartu Aksi Utama"
-        className="tb-card p-5 sm:p-6"
+        className="tb-card p-6 sm:p-8 flex-1 flex flex-col justify-between"
         style={{
           borderWidth: card.is_critical ? '2.5px' : '1px',
           borderColor,
         }}
       >
+        <div>
         {/* Top Row: StatusBadge + Subject + Distance + TTS button */}
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div className="flex flex-wrap items-center gap-2">
             <StatusBadge level={card.level} label={card.level_label} />
             <span className="text-sm font-semibold text-[var(--text)]">
@@ -125,8 +126,8 @@ export function ActionCard({ card, isOffline = false }: ActionCardProps) {
         </h2>
 
         {/* Artinya bagi Anda */}
-        <div className="mt-4 rounded-xl bg-[var(--surface-subtle)] p-3.5 border border-[var(--border)]">
-          <p className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] mb-1">
+        <div className="mt-5 rounded-2xl bg-[var(--surface-subtle)] p-4 sm:p-5 border border-[var(--border)]">
+          <p className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
             Artinya bagi Anda
           </p>
           <p className="text-sm sm:text-base text-[var(--text)] leading-relaxed max-w-[65ch]">
@@ -135,11 +136,11 @@ export function ActionCard({ card, isOffline = false }: ActionCardProps) {
         </div>
 
         {/* Lakukan sekarang (max 3 numbered steps) */}
-        <div className="mt-4">
-          <p className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] mb-2.5">
+        <div className="mt-6">
+          <p className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] mb-3.5">
             Lakukan sekarang
           </p>
-          <ol className="space-y-2.5">
+          <ol className="space-y-3.5">
             {card.actions.slice(0, 3).map((action, index) => (
               <li key={index} className="flex items-start gap-3">
                 <span
@@ -159,21 +160,21 @@ export function ActionCard({ card, isOffline = false }: ActionCardProps) {
 
         {/* Collapsible Siapkan */}
         {card.prepare.length > 0 && (
-          <div className="mt-4 border border-[var(--border)] rounded-xl overflow-hidden">
+          <div className="mt-6 border border-[var(--border)] rounded-2xl overflow-hidden">
             <button
               type="button"
               onClick={() => setShowPrepare((v) => !v)}
               aria-expanded={showPrepare}
-              className="w-full min-h-[48px] px-3.5 py-2.5 flex items-center justify-between text-sm font-semibold bg-[var(--surface-subtle)]/70 text-[var(--text)]"
+              className="w-full min-h-[52px] px-4 py-3 flex items-center justify-between text-sm font-semibold bg-[var(--surface-subtle)]/70 text-[var(--text)]"
             >
-              <span className="inline-flex items-center gap-2">
+              <span className="inline-flex items-center gap-2.5">
                 <Backpack className="h-4 w-4 text-[var(--brand)]" aria-hidden="true" />
                 <span>Siapkan ({card.prepare.length} poin sesuai profil keluarga)</span>
               </span>
               {showPrepare ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
             </button>
             {showPrepare && (
-              <ul className="p-3.5 space-y-1.5 text-sm text-[var(--text)] list-disc pl-8 bg-[var(--surface)]">
+              <ul className="p-4 sm:p-5 space-y-2 text-sm text-[var(--text)] list-disc pl-9 bg-[var(--surface)]">
                 {card.prepare.map((item, idx) => (
                   <li key={idx}>{item}</li>
                 ))}
@@ -181,9 +182,11 @@ export function ActionCard({ card, isOffline = false }: ActionCardProps) {
             )}
           </div>
         )}
+        </div>
 
+        <div>
         {/* Primary & Secondary CTAs */}
-        <div className="mt-5 flex flex-col gap-2.5">
+        <div className="mt-7 flex flex-col gap-3">
           <Link
             href={card.primary_cta.href}
             className="tb-btn w-full text-white text-base shadow-sm"
@@ -221,6 +224,7 @@ export function ActionCard({ card, isOffline = false }: ActionCardProps) {
           url={card.source.url}
           updatedAt={card.source.updated_at}
         />
+        </div>
       </section>
 
       <ShareModal

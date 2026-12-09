@@ -102,7 +102,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     },
     {
       href: '/rencana',
-      label: 'Rencana & Tas Siaga',
+      label: 'Rencana Siaga',
       Icon: ClipboardCheck,
       badge: { text: 'Offline', tone: 'neutral' as const },
     },
@@ -114,7 +114,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     },
     {
       href: '/pengaturan',
-      label: 'Pengaturan & Simulasi',
+      label: 'Pengaturan',
       Icon: Settings,
       badge: isSimulationActive ? { text: 'SIM', tone: 'danger' as const } : null,
     },
@@ -124,12 +124,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
       <ToastBanner />
 
-      {/* FIXED TOP BAR (Flowbite Dashboard Pattern) */}
+      {/* FIXED TOP BAR (Flowbite Dashboard Pattern — Spacious h-16) */}
       <nav
         aria-label="Top navigation bar"
-        className="no-print fixed top-0 z-50 w-full h-14 bg-[var(--surface)] border-b border-[var(--border)]"
+        className="no-print fixed top-0 z-50 w-full h-16 bg-[var(--surface)] border-b border-[var(--border)]"
       >
-        <div className="h-full px-3 lg:px-5 lg:pl-3 flex items-center justify-between">
+        <div className="h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between">
           <div className="flex items-center justify-start gap-2">
             <button
               type="button"
@@ -282,16 +282,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <aside
         id="top-bar-sidebar"
         aria-label="Sidebar navigasi dashboard"
-        className={`no-print fixed top-0 left-0 z-40 w-64 h-full pt-14 transition-transform duration-200 ${
+        className={`no-print fixed top-0 left-0 z-40 w-64 h-full pt-16 transition-transform duration-200 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         } sm:translate-x-0`}
       >
-        <div className="h-full px-3 py-4 overflow-y-auto bg-[var(--surface)] border-e border-[var(--border)] flex flex-col justify-between">
+        <div className="h-full px-4 py-6 overflow-y-auto bg-[var(--surface)] border-e border-[var(--border)] flex flex-col justify-between">
           <div>
-            <p className="px-2.5 mb-2 text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+            <p className="px-3 mb-3 text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
               Menu Utama
             </p>
-            <ul className="space-y-1.5 font-medium">
+            <ul className="space-y-2 font-medium">
               {navItems.map(({ href, label, Icon, badge }) => {
                 const active =
                   href === '/gunung/semeru'
@@ -302,7 +302,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     <Link
                       href={href}
                       aria-current={active ? 'page' : undefined}
-                      className={`flex items-center px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors group ${
+                      className={`flex items-center px-3.5 py-3 rounded-xl text-sm font-semibold transition-colors group ${
                         active
                           ? 'bg-[var(--brand-soft)] text-[var(--brand)]'
                           : 'text-[var(--text)] hover:bg-[var(--surface-subtle)]'
@@ -369,8 +369,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </aside>
 
-      {/* MAIN DASHBOARD CANVAS (sm:ml-64 pt-14) */}
-      <div className="sm:ml-64 pt-14 min-h-screen flex flex-col">
+      {/* MAIN DASHBOARD CANVAS (sm:ml-64 pt-16) */}
+      <div className="sm:ml-64 pt-16 min-h-screen flex flex-col">
         <SimulationRibbon />
         <OfflineBanner />
         <main className="flex-1">{children}</main>
