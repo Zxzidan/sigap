@@ -42,7 +42,7 @@ class AuthController extends Controller
         $plainToken = $this->issueToken($user);
 
         return response()->json([
-            'message' => 'Pendaftaran berhasil. Selamat datang di Tangguh Bumi.',
+            'message' => 'Pendaftaran berhasil. Selamat datang di SIGAP.',
             'user' => $this->formatUser($user),
             'token' => $plainToken,
         ], 201);
@@ -70,7 +70,7 @@ class AuthController extends Controller
         $plainToken = $this->issueToken($user);
 
         return response()->json([
-            'message' => 'Berhasil masuk ke akun Tangguh Bumi.',
+            'message' => 'Berhasil masuk ke akun SIGAP.',
             'user' => $this->formatUser($user),
             'token' => $plainToken,
         ]);

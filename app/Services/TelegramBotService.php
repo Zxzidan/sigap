@@ -89,7 +89,7 @@ class TelegramBotService
             '1. '.($actions[0] ?? 'Hindari area terlarang sesuai rekomendasi PVMBG.'),
             '2. '.($actions[1] ?? 'Siapkan tas siaga dan pantau informasi BPBD setempat.'),
             '',
-            "Buka di Tangguh Bumi: {$appUrl}",
+            "Buka di SIGAP: {$appUrl}",
             "Sumber: MAGMA Indonesia · PVMBG ({$updated})",
         ];
 
@@ -145,7 +145,7 @@ class TelegramBotService
     private function helpText(): string
     {
         return implode("\n", [
-            '*Tangguh Bumi Bot* — Dari data teknis, jadi langkah nyata.',
+            '*SIGAP Bot* — Dari data teknis, jadi langkah nyata.',
             '',
             'Perintah tersedia:',
             '• /status semeru — Cek level & 2 tindakan cepat',

@@ -44,7 +44,7 @@ class CommunityController extends Controller
             $latestQuake !== null ? "\n*Gempa Terkini:* M{$latestQuake->magnitude} ({$latestQuake->region})" : null,
             '',
             "Sumber resmi: {$volcano->source_url}",
-            'Dibagikan lewat Tangguh Bumi (lapisan aksi personal di atas data MAGMA PVMBG).',
+            'Dibagikan lewat SIGAP (lapisan aksi personal di atas data MAGMA PVMBG).',
         ]));
 
         return response()->json([

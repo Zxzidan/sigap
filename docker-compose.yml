@@ -45,7 +45,7 @@ services:
     ports:
       - "8000:8000"
     environment:
-      APP_NAME: "Tangguh Bumi"
+      APP_NAME: "SIGAP"
       APP_ENV: production
       APP_DEBUG: "false"
       APP_KEY: ${APP_KEY:-base64:VGFuZ2d1aEJ1bWlIYWNrYXRob24yMDI2U2VjcmV0MDE=}
@@ -88,7 +88,7 @@ services:
     container_name: tangguh-bumi-scheduler
     restart: unless-stopped
     environment:
-      APP_NAME: "Tangguh Bumi"
+      APP_NAME: "SIGAP"
       APP_ENV: production
       APP_DEBUG: "false"
       APP_KEY: ${APP_KEY:-base64:VGFuZ2d1aEJ1bWlIYWNrYXRob24yMDI2U2VjcmV0MDE=}

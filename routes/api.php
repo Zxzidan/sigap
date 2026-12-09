@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('throttle:120,1')->group(function (): void {
     Route::get('/health', fn () => response()->json([
         'status' => 'ok',
-        'app' => 'Tangguh Bumi API',
+        'app' => 'SIGAP API',
         'timestamp' => now()->toIso8601String(),
     ]))->name('api.health');
 

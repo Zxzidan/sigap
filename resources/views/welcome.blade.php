@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Tangguh Bumi API Gateway</title>
+    <title>SIGAP API Gateway</title>
     <style>
         body { font-family: system-ui, -apple-system, sans-serif; background: #F7F8FA; color: #14202B; margin: 0; padding: 32px 20px; line-height: 1.6; }
         .wrap { max-width: 720px; margin: 40px auto; background: #FFFFFF; border: 1px solid #DCE2E8; border-radius: 16px; padding: 32px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
@@ -20,9 +20,9 @@
 <body>
     <div class="wrap">
         <span class="badge">Laravel 13 Backend API</span>
-        <h1>Tangguh Bumi API</h1>
+        <h1>SIGAP API</h1>
         <p>Server API aktif untuk lapisan aksi personal berbasis data resmi MAGMA Indonesia PVMBG. Untuk membuka tampilan website utama, kunjungi aplikasi frontend di bawah ini.</p>
-        <a class="cta" href="{{ config('magma.frontend_url', 'http://localhost:3000') }}">Buka Website Tangguh Bumi &rarr;</a>
+        <a class="cta" href="{{ config('magma.frontend_url', 'http://localhost:3000') }}">Buka Website SIGAP &rarr;</a>
 
         <div class="list">
             <div class="row"><span>Health Check</span><a href="/api/health"><code>GET /api/health</code></a></div>
