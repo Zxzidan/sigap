@@ -53,7 +53,7 @@ export default function EarthquakeDetailPage({
     <div className="max-w-3xl mx-auto px-4 pt-4 pb-8 space-y-5">
       <div className="flex items-center justify-between">
         <Link
-          href="/"
+          href="/beranda"
           className="min-h-[44px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] inline-flex items-center gap-2 text-sm font-bold"
         >
           <ArrowLeft className="h-4 w-4" />
