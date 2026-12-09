@@ -1,0 +1,144 @@
+services:
+  postgres:
+    image: postgis/postgis:16-3.4-alpine
+    container_name: tangguh-bumi-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-tangguh_bumi}
+      POSTGRES_USER: ${DB_USERNAME:-tangguh}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-tangguh_secret_2026}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-tangguh} -d ${DB_DATABASE:-tangguh_bumi}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - tangguh-bumi-net
+
+  redis:
+    image: redis:7-alpine
+    container_name: tangguh-bumi-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - tangguh-bumi-net
+
+  backend:
+    image: tangguh-bumi-backend:latest
+    build:
+      context: .
+      dockerfile: docker/backend/Dockerfile
+    container_name: tangguh-bumi-backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      APP_NAME: "Tangguh Bumi"
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_KEY: ${APP_KEY:-base64:VGFuZ2d1aEJ1bWlIYWNrYXRob24yMDI2U2VjcmV0MDE=}
+      APP_URL: http://localhost:8000
+      APP_LOCALE: id
+      APP_ROLE: api
+      LOG_CHANNEL: stderr
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: ${DB_DATABASE:-tangguh_bumi}
+      DB_USERNAME: ${DB_USERNAME:-tangguh}
+      DB_PASSWORD: ${DB_PASSWORD:-tangguh_secret_2026}
+      CACHE_STORE: redis
+      QUEUE_CONNECTION: redis
+      SESSION_DRIVER: redis
+      REDIS_CLIENT: phpredis
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      FRONTEND_URL: http://localhost:3000
+      CORS_ALLOWED_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
+      DEMO_SIMULATION_TOKEN: ${DEMO_SIMULATION_TOKEN:-tangguh-bumi-demo-2026}
+      MAGMA_API_BASE_URL: ${MAGMA_API_BASE_URL:-}
+      MAGMA_API_KEY: ${MAGMA_API_KEY:-}
+      LLM_API_URL: ${LLM_API_URL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-gpt-4o-mini}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_WEBHOOK_SECRET: ${TELEGRAM_WEBHOOK_SECRET:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - tangguh-bumi-net
+
+  scheduler:
+    image: tangguh-bumi-backend:latest
+    container_name: tangguh-bumi-scheduler
+    restart: unless-stopped
+    environment:
+      APP_NAME: "Tangguh Bumi"
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_KEY: ${APP_KEY:-base64:VGFuZ2d1aEJ1bWlIYWNrYXRob24yMDI2U2VjcmV0MDE=}
+      APP_ROLE: scheduler
+      LOG_CHANNEL: stderr
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: ${DB_DATABASE:-tangguh_bumi}
+      DB_USERNAME: ${DB_USERNAME:-tangguh}
+      DB_PASSWORD: ${DB_PASSWORD:-tangguh_secret_2026}
+      CACHE_STORE: redis
+      REDIS_CLIENT: phpredis
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      MAGMA_API_BASE_URL: ${MAGMA_API_BASE_URL:-}
+      MAGMA_API_KEY: ${MAGMA_API_KEY:-}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "pgrep -f 'schedule:work' >/dev/null 2>&1 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    networks:
+      - tangguh-bumi-net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8000/api
+        NEXT_PUBLIC_DEMO_TOKEN: ${DEMO_SIMULATION_TOKEN:-tangguh-bumi-demo-2026}
+    container_name: tangguh-bumi-frontend
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - tangguh-bumi-net
+
+volumes:
+  pgdata:
+  redisdata:
+
+networks:
+  tangguh-bumi-net:
+    driver: bridge
