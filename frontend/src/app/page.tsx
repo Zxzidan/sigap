@@ -9,11 +9,15 @@ import {
   BookOpen,
   Bot,
   CheckCircle2,
+  ClipboardCheck,
+  Home,
+  LogOut,
   Map,
   MapPin,
   Menu,
   Mountain,
   ShieldCheck,
+  User,
   WifiOff,
   X,
 } from 'lucide-react';
@@ -21,6 +25,98 @@ import { Logo } from '@/components/Logo';
 import { StatusBadge } from '@/components/StatusBadge';
 import { useApp } from '@/components/AppProvider';
 import { formatWibTime } from '@/lib/geo';
+
+type OverviewKey = 'beranda' | 'peta' | 'rencana' | 'belajar' | 'kanal';
+
+const APP_OVERVIEW_MODULES: Record<
+  OverviewKey,
+  {
+    tab: string;
+    title: string;
+    summary: string;
+    route: string;
+    routeLabel: string;
+    highlights: string[];
+    badge: string;
+    Icon: React.ComponentType<{ className?: string }>;
+  }
+> = {
+  beranda: {
+    tab: 'Status Saya',
+    title: 'Kartu Aksi Personal Sesuai Lokasi & Keluarga',
+    summary:
+      'Halaman utama aplikasi langsung menjawab satu pertanyaan penting: apa yang harus dilakukan sekarang berdasarkan jarak rumah ke gunung api atau gempa terdekat.',
+    route: '/beranda',
+    routeLabel: 'Buka Status Saya',
+    badge: 'Layar Inti S-05',
+    Icon: Home,
+    highlights: [
+      'Menghitung jarak otomatis ke gunung api aktif & radius terlarang PVMBG.',
+      'Menyesuaikan 3 tindakan utama untuk lansia, anak, disabilitas, dan kendaraan.',
+      'Dilengkapi tombol Baca Suara (TTS), Bagikan ke keluarga, dan waktu pembaruan.',
+    ],
+  },
+  peta: {
+    tab: 'Peta Bahaya',
+    title: 'Peta Interaktif Zona Bahaya & Posko Evakuasi BPBD',
+    summary:
+      'Visualisasi peta geohazard nasional dengan penanda level gunung api, lingkaran radius bahaya, gempa bumi terkini, serta titik shelter terdekat.',
+    route: '/peta',
+    routeLabel: 'Buka Peta Bahaya',
+    badge: 'Layar Peta S-08',
+    Icon: Map,
+    highlights: [
+      'Filter cepat untuk Gunung Api, Gempa Bumi, dan Titik Evakuasi.',
+      'Panel detail shelter menampilkan kapasitas, fasilitas, nomor BPBD, dan rute.',
+      'Tersedia Tampilan Daftar agar tetap mudah diakses pengguna pembaca layar.',
+    ],
+  },
+  rencana: {
+    tab: 'Rencana Siaga',
+    title: 'Checklist Tas Siaga Dinamis & Rencana Evakuasi Offline',
+    summary:
+      'Seluruh persiapan keluarga tersimpan langsung di perangkat (IndexedDB) sehingga tetap dapat dibuka dan dicentang saat mode pesawat atau sinyal padam.',
+    route: '/rencana',
+    routeLabel: 'Buka Rencana Siaga',
+    badge: 'Offline-First S-09',
+    Icon: ClipboardCheck,
+    highlights: [
+      'Takaran air minum, masker, obat lansia, dan perlengkapan anak dihitung otomatis.',
+      'Simpan titik kumpul, catatan rute, kontak darurat 112, serta ekspor cetak PDF.',
+      'Mode Komunitas menghasilkan ringkasan situasi siap kirim ke grup WhatsApp RT/RW.',
+    ],
+  },
+  belajar: {
+    tab: 'Belajar & Kuis',
+    title: 'Edukasi Bahasa Awam: 4 Level, VONA, KRB & Gempa',
+    summary:
+      'Mengubah istilah teknis vulkanologi dan seismologi menjadi pengetahuan praktis yang bisa dipahami pelajar, warga, hingga lansia dalam hitungan menit.',
+    route: '/belajar',
+    routeLabel: 'Buka Halaman Belajar',
+    badge: 'Edukasi S-10',
+    Icon: BookOpen,
+    highlights: [
+      'Penjelasan lugas arti Level I Normal hingga Level IV Awas disertai warna & ikon.',
+      'Panduan cepat kode warna VONA, alasan zona KRB, serta langkah gempa/tsunami.',
+      'Kuis pemahaman interaktif dengan umpan balik langsung dan tersedia offline.',
+    ],
+  },
+  kanal: {
+    tab: 'Notifikasi & Bot',
+    title: 'Peringatan Kenaikan Level, Bot Telegram & Mode Simulasi',
+    summary:
+      'Menjangkau warga melalui Web Push berprivasi geohash kasar maupun Bot Telegram tanpa perlu memasang aplikasi tambahan.',
+    route: '/pengaturan#simulasi',
+    routeLabel: 'Coba Panel Simulasi',
+    badge: 'Multi-Kanal S-11',
+    Icon: Bot,
+    highlights: [
+      'Peringatan Level IV (Awas) otomatis menembus jam tenang demi keselamatan.',
+      'Perintah Bot Telegram /status semeru, /gempa, dan /langganan semeru.',
+      'Panel Mode Simulasi khusus demo untuk menguji skenario Waspada ke Siaga/Awas.',
+    ],
+  },
+};
 
 type PersonaKey = 'keluarga' | 'perantau' | 'relawan';
 
@@ -73,11 +169,14 @@ const PERSONA_CARDS: Record<
 };
 
 export default function LandingWebsitePage() {
-  const { volcanoes, earthquakes, lastUpdatedAt } = useApp();
+  const { user, logout, volcanoes, earthquakes, lastUpdatedAt } = useApp();
+  const [overviewTab, setOverviewTab] = useState<OverviewKey>('beranda');
   const [persona, setPersona] = useState<PersonaKey>('keluarga');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const semeru = volcanoes.find((v) => v.slug === 'semeru') ?? volcanoes[0];
+  const activeOverview = APP_OVERVIEW_MODULES[overviewTab];
+  const ActiveOverviewIcon = activeOverview.Icon;
   const activePersona = PERSONA_CARDS[persona];
 
   const featuredVolcanoes =
@@ -122,19 +221,30 @@ export default function LandingWebsitePage() {
 
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
-      {/* SINGLE-LINE DESKTOP NAVBAR (72px) */}
+      {/* SINGLE-LINE DESKTOP WEBSITE NAVBAR (72px) */}
       <header className="sticky top-0 z-50 h-[72px] bg-[var(--surface)]/95 backdrop-blur border-b border-[var(--border)]">
-        <div className="max-w-7xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-6">
+        <div className="max-w-7xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
           <Link href="/" className="flex items-center gap-2.5 shrink-0">
             <Logo size={36} />
-            <span className="font-extrabold text-lg tracking-tight text-[var(--text)]">
-              Tangguh Bumi
-            </span>
+            <div className="leading-tight">
+              <span className="font-extrabold text-base sm:text-lg tracking-tight text-[var(--text)] block">
+                Tangguh Bumi
+              </span>
+              <span className="text-[11px] font-semibold text-[var(--text-muted)] hidden sm:block">
+                SIGAP Geohazard
+              </span>
+            </div>
           </Link>
 
-          <nav aria-label="Navigasi website" className="hidden md:flex items-center gap-7 text-sm font-semibold text-[var(--text-muted)]">
-            <a href="#status-live" className="hover:text-[var(--text)] transition-colors whitespace-nowrap">
-              Status Live
+          <nav
+            aria-label="Navigasi website"
+            className="hidden lg:flex items-center gap-6 text-sm font-semibold text-[var(--text-muted)]"
+          >
+            <a href="#tentang" className="hover:text-[var(--text)] transition-colors whitespace-nowrap">
+              Tentang
+            </a>
+            <a href="#overview" className="hover:text-[var(--text)] transition-colors whitespace-nowrap">
+              Overview Aplikasi
             </a>
             <a href="#perbandingan" className="hover:text-[var(--text)] transition-colors whitespace-nowrap">
               Perbandingan
@@ -145,26 +255,51 @@ export default function LandingWebsitePage() {
             <a href="#cara-kerja" className="hover:text-[var(--text)] transition-colors whitespace-nowrap">
               Cara Kerja
             </a>
-            <Link href="/belajar" className="hover:text-[var(--text)] transition-colors whitespace-nowrap">
-              Edukasi
-            </Link>
           </nav>
 
-          <div className="hidden md:flex items-center gap-3 shrink-0">
-            <Link
-              href="/peta"
-              className="h-11 px-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-sm font-bold text-[var(--text)] inline-flex items-center hover:border-[var(--brand)] whitespace-nowrap transition-colors"
-            >
-              Lihat Peta Bahaya
-            </Link>
-            <Link
-              href="/beranda"
-              className="h-11 px-5 rounded-xl text-sm font-bold text-white inline-flex items-center gap-2 whitespace-nowrap transition-colors"
-              style={{ backgroundColor: 'var(--brand)' }}
-            >
-              <span>Buka Aplikasi</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
+          <div className="hidden md:flex items-center gap-2.5 shrink-0">
+            {user ? (
+              <>
+                <span className="h-10 px-3 rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)] text-xs font-bold text-[var(--text)] inline-flex items-center gap-1.5">
+                  <User className="h-3.5 w-3.5 text-[var(--brand)]" aria-hidden="true" />
+                  <span className="max-w-[120px] truncate">{user.name}</span>
+                </span>
+                <Link
+                  href="/beranda"
+                  className="h-10 px-4 rounded-xl text-sm font-bold text-white inline-flex items-center gap-1.5 whitespace-nowrap"
+                  style={{ backgroundColor: 'var(--brand)' }}
+                >
+                  <span>Buka Aplikasi</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+                <button
+                  type="button"
+                  onClick={logout}
+                  aria-label="Keluar dari akun"
+                  className="h-10 px-3 rounded-xl border border-[var(--border)] text-xs font-bold text-[var(--text-muted)] hover:text-[var(--text)] inline-flex items-center gap-1"
+                >
+                  <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Keluar</span>
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  className="h-10 px-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-sm font-bold text-[var(--text)] inline-flex items-center hover:border-[var(--brand)] whitespace-nowrap transition-colors"
+                >
+                  Masuk
+                </Link>
+                <Link
+                  href="/register"
+                  className="h-10 px-4 rounded-xl text-sm font-bold text-white inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
+                  style={{ backgroundColor: 'var(--brand)' }}
+                >
+                  <span>Daftar</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </>
+            )}
           </div>
 
           <button
@@ -182,11 +317,18 @@ export default function LandingWebsitePage() {
           <div className="md:hidden bg-[var(--surface)] border-b border-[var(--border)] px-4 py-4 space-y-3 shadow-lg">
             <div className="flex flex-col space-y-1 text-sm font-semibold">
               <a
-                href="#status-live"
+                href="#tentang"
                 onClick={() => setMobileMenuOpen(false)}
                 className="py-2.5 px-3 rounded-xl hover:bg-[var(--surface-subtle)]"
               >
-                Status Live
+                Tentang Tangguh Bumi
+              </a>
+              <a
+                href="#overview"
+                onClick={() => setMobileMenuOpen(false)}
+                className="py-2.5 px-3 rounded-xl hover:bg-[var(--surface-subtle)]"
+              >
+                Overview Aplikasi
               </a>
               <a
                 href="#perbandingan"
@@ -202,28 +344,51 @@ export default function LandingWebsitePage() {
               >
                 Fitur
               </a>
-              <a
-                href="#cara-kerja"
-                onClick={() => setMobileMenuOpen(false)}
-                className="py-2.5 px-3 rounded-xl hover:bg-[var(--surface-subtle)]"
-              >
-                Cara Kerja
-              </a>
             </div>
-            <div className="grid grid-cols-1 gap-2 pt-2 border-t border-[var(--border)]">
-              <Link
-                href="/beranda"
-                className="tb-btn text-white text-sm"
-                style={{ backgroundColor: 'var(--brand)' }}
-              >
-                Buka Aplikasi
-              </Link>
-              <Link
-                href="/peta"
-                className="tb-btn border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] text-sm"
-              >
-                Lihat Peta Bahaya
-              </Link>
+            <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[var(--border)]">
+              {user ? (
+                <>
+                  <Link
+                    href="/beranda"
+                    className="tb-btn col-span-2 text-white text-sm"
+                    style={{ backgroundColor: 'var(--brand)' }}
+                  >
+                    Buka Aplikasi
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      logout();
+                      setMobileMenuOpen(false);
+                    }}
+                    className="tb-btn col-span-2 border border-[var(--border)] bg-[var(--surface)] text-sm"
+                  >
+                    Keluar ({user.name})
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link
+                    href="/login"
+                    className="tb-btn border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] text-sm"
+                  >
+                    Masuk
+                  </Link>
+                  <Link
+                    href="/register"
+                    className="tb-btn text-white text-sm"
+                    style={{ backgroundColor: 'var(--brand)' }}
+                  >
+                    Daftar
+                  </Link>
+                  <Link
+                    href="/beranda"
+                    className="tb-btn col-span-2 bg-[var(--surface-subtle)] text-[var(--text)] text-sm"
+                  >
+                    Buka Aplikasi (Mode Tamu)
+                  </Link>
+                </>
+              )}
             </div>
           </div>
         )}
@@ -232,10 +397,9 @@ export default function LandingWebsitePage() {
       {/* SECTION 1: ASYMMETRIC SPLIT HERO (Max 4 text elements, fits desktop viewport) */}
       <section className="pt-12 pb-14 lg:pt-16 lg:pb-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          {/* Left Copy Column */}
           <div className="lg:col-span-6 space-y-6">
             <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--brand)]">
-              Lapisan Aksi Personal di Atas MAGMA PVMBG
+              Tangguh Bumi · Platform Siaga Bencana Geologi
             </p>
 
             <h1 className="text-4xl sm:text-5xl lg:text-[3.5rem] font-extrabold tracking-tight leading-[1.08] text-[var(--text)]">
@@ -243,8 +407,8 @@ export default function LandingWebsitePage() {
             </h1>
 
             <p className="text-base sm:text-lg text-[var(--text-muted)] leading-relaxed max-w-[54ch]">
-              Tangguh Bumi menerjemahkan status gunung api dan gempa resmi menjadi panduan tindakan
-              personal yang tetap bisa dibuka tanpa internet.
+              Tangguh Bumi menerjemahkan data resmi MAGMA PVMBG menjadi panduan evakuasi personal
+              sesuai lokasi dan keluarga Anda, bahkan saat offline.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -257,16 +421,14 @@ export default function LandingWebsitePage() {
                 <ArrowRight className="h-5 w-5" aria-hidden="true" />
               </Link>
               <Link
-                href="/peta"
+                href="/register"
                 className="tb-btn px-6 border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] text-base whitespace-nowrap hover:border-[var(--brand)]"
               >
-                <Map className="h-5 w-5 text-[var(--brand)]" aria-hidden="true" />
-                <span>Lihat Peta Bahaya</span>
+                <span>Buat Akun Siaga</span>
               </Link>
             </div>
           </div>
 
-          {/* Right Real Visual + Live ActionCard Preview */}
           <div className="lg:col-span-6">
             <div className="relative rounded-2xl overflow-hidden border border-[var(--border)] bg-[var(--surface)] shadow-md">
               <img
@@ -300,7 +462,7 @@ export default function LandingWebsitePage() {
         </div>
       </section>
 
-      {/* SECTION 2: LIVE GEOHAZARD STATUS BAND (Distinct horizontal strip layout) */}
+      {/* SECTION 2: LIVE GEOHAZARD STATUS BAND */}
       <section
         id="status-live"
         aria-label="Status bencana geologi terkini"
@@ -315,7 +477,7 @@ export default function LandingWebsitePage() {
               href="/peta"
               className="text-xs font-bold text-[var(--brand)] hover:underline inline-flex items-center gap-1"
             >
-              <span>Buka peta nasional</span>
+              <span>Lihat Peta Bahaya</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>
@@ -358,7 +520,167 @@ export default function LandingWebsitePage() {
         </div>
       </section>
 
-      {/* SECTION 3: INTERACTIVE BEFORE/AFTER COMPARISON (Technical MAGMA vs Tangguh Bumi) */}
+      {/* SECTION 3: TENTANG NAMA WEBSITE (BRAND IDENTITY & MISSION) */}
+      <section id="tentang" className="py-16 lg:py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+          <div className="lg:col-span-5 space-y-3">
+            <div className="inline-flex items-center gap-2.5">
+              <Logo size={40} />
+              <div>
+                <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text)]">
+                  Mengenal Tangguh Bumi
+                </h2>
+                <p className="text-xs font-semibold text-[var(--brand)]">
+                  SIGAP · Sistem Informasi Geohazard & Aksi Personal
+                </p>
+              </div>
+            </div>
+            <p className="text-base text-[var(--text-muted)] leading-relaxed max-w-[48ch]">
+              Indonesia berada di Cincin Api Pasifik dengan lebih dari seratus gunung api aktif.
+              Tangguh Bumi hadir sebagai pendamping digital yang mengubah informasi kebencanaan
+              geologi resmi menjadi langkah keselamatan yang tenang, sederhana, dan langsung bisa
+              dijalankan setiap keluarga.
+            </p>
+          </div>
+
+          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="p-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] space-y-2">
+              <p className="text-xs font-mono font-bold text-[var(--brand)]">TANGGUH</p>
+              <h3 className="font-extrabold text-base text-[var(--text)]">Tetap Hidup Tanpa Sinyal</h3>
+              <p className="text-sm text-[var(--text-muted)] leading-relaxed">
+                Dirancang offline-first agar rencana evakuasi, checklist, dan panduan terakhir tetap
+                terbuka saat jaringan terputus.
+              </p>
+            </div>
+            <div className="p-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] space-y-2">
+              <p className="text-xs font-mono font-bold text-[var(--brand)]">BUMI</p>
+              <h3 className="font-extrabold text-base text-[var(--text)]">Fokus Bencana Geologi</h3>
+              <p className="text-sm text-[var(--text-muted)] leading-relaxed">
+                Terhubung dengan data gunung api, VONA, gempa bumi, dan potensi tsunami resmi dari
+                MAGMA PVMBG Kementerian ESDM.
+              </p>
+            </div>
+            <div className="p-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] space-y-2">
+              <p className="text-xs font-mono font-bold text-[var(--brand)]">SIGAP</p>
+              <h3 className="font-extrabold text-base text-[var(--text)]">Aksi Personal & Inklusif</h3>
+              <p className="text-sm text-[var(--text-muted)] leading-relaxed">
+                Bukan sekadar peta data, melainkan langkah konkret yang mempertimbangkan lansia,
+                anak, disabilitas, dan relawan warga.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 4: INTERACTIVE OVERVIEW APLIKASI (5 MODULES EXPLORER) */}
+      <section id="overview" className="py-16 lg:py-24 bg-[var(--surface)] border-y border-[var(--border)]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl mb-10">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--brand)] mb-2">
+              Overview Aplikasi
+            </p>
+            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[var(--text)] leading-tight">
+              Lima modul inti dalam satu aplikasi web siap siaga.
+            </h2>
+            <p className="mt-3 text-base text-[var(--text-muted)] leading-relaxed max-w-[62ch]">
+              Pilih salah satu modul di bawah untuk melihat bagaimana Tangguh Bumi bekerja dari
+              pemantauan status hingga evakuasi offline.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            {/* Left Selector Column */}
+            <div
+              className="lg:col-span-4 flex flex-row lg:flex-col gap-2 overflow-x-auto pb-1 lg:pb-0"
+              role="tablist"
+              aria-label="Pilih modul aplikasi Tangguh Bumi"
+            >
+              {(Object.keys(APP_OVERVIEW_MODULES) as OverviewKey[]).map((key, idx) => {
+                const mod = APP_OVERVIEW_MODULES[key];
+                const Icon = mod.Icon;
+                const active = overviewTab === key;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setOverviewTab(key)}
+                    className={`min-h-[56px] px-4 py-3 rounded-2xl border text-left flex items-center gap-3 shrink-0 lg:w-full transition-colors ${
+                      active
+                        ? 'border-[var(--brand)] bg-[var(--brand)] text-white shadow-sm'
+                        : 'border-[var(--border)] bg-[var(--bg)] text-[var(--text)] hover:border-[var(--brand)]'
+                    }`}
+                  >
+                    <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
+                    <div className="min-w-0">
+                      <span className="block text-sm font-bold whitespace-nowrap">{mod.tab}</span>
+                      <span
+                        className={`hidden lg:block text-xs truncate ${
+                          active ? 'text-white/85' : 'text-[var(--text-muted)]'
+                        }`}
+                      >
+                        0{idx + 1} · {mod.badge}
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Right Interactive Module Detail Panel */}
+            <div className="lg:col-span-8 rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-6 sm:p-8 flex flex-col justify-between min-h-[340px]">
+              <div className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="inline-flex items-center gap-2 text-xs font-bold px-3 py-1 rounded-full bg-[var(--brand-soft)] text-[var(--brand)]">
+                    <ActiveOverviewIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{activeOverview.badge}</span>
+                  </div>
+                  <span className="text-xs font-mono text-[var(--text-muted)]">
+                    Rute: {activeOverview.route}
+                  </span>
+                </div>
+
+                <h3 className="text-2xl sm:text-3xl font-extrabold text-[var(--text)] leading-snug">
+                  {activeOverview.title}
+                </h3>
+
+                <p className="text-sm sm:text-base text-[var(--text-muted)] leading-relaxed max-w-[64ch]">
+                  {activeOverview.summary}
+                </p>
+
+                <ul className="space-y-2.5 pt-2">
+                  {activeOverview.highlights.map((point, index) => (
+                    <li key={index} className="flex items-start gap-2.5 text-sm text-[var(--text)]">
+                      <CheckCircle2
+                        className="h-5 w-5 text-[var(--brand)] shrink-0 mt-0.5"
+                        aria-hidden="true"
+                      />
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="mt-6 pt-5 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-3">
+                <span className="text-xs text-[var(--text-muted)]">
+                  Tersedia langsung di browser desktop maupun sebagai PWA di ponsel.
+                </span>
+                <Link
+                  href={activeOverview.route}
+                  className="tb-btn px-5 text-white text-sm whitespace-nowrap"
+                  style={{ backgroundColor: 'var(--brand)' }}
+                >
+                  <span>{activeOverview.routeLabel}</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 5: INTERACTIVE BEFORE/AFTER COMPARISON */}
       <section id="perbandingan" className="py-16 lg:py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl mb-10">
@@ -366,13 +688,12 @@ export default function LandingWebsitePage() {
               Kami tidak mengganti MAGMA. Kami membuatnya mudah ditindaklanjuti.
             </h2>
             <p className="mt-3 text-base text-[var(--text-muted)] leading-relaxed max-w-[65ch]">
-              Laporan vulkanologi lengkap sangat penting bagi ahli, namun saat panik warga butuh
-              jawaban langsung: apa artinya bagi keluarga saya sekarang?
+              Bandingkan laporan vulkanologi mentah dengan Kartu Aksi Personal yang langsung
+              menyesuaikan profil pengguna.
             </p>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-            {/* Left: Raw MAGMA Technical Text */}
             <div className="lg:col-span-5 tb-card p-6 flex flex-col justify-between bg-[var(--surface-subtle)]/70">
               <div>
                 <div className="flex items-center justify-between gap-2 pb-4 border-b border-[var(--border)]">
@@ -404,7 +725,6 @@ export default function LandingWebsitePage() {
               </p>
             </div>
 
-            {/* Right: Interactive Tangguh Bumi ActionCard */}
             <div className="lg:col-span-7 tb-card p-6 border-2 border-[var(--brand)] flex flex-col justify-between">
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[var(--border)]">
@@ -412,7 +732,6 @@ export default function LandingWebsitePage() {
                     Kartu Aksi Personal Tangguh Bumi
                   </span>
 
-                  {/* Interactive Persona Switcher */}
                   <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Pilih contoh profil pengguna">
                     {(Object.keys(PERSONA_CARDS) as PersonaKey[]).map((key) => (
                       <button
@@ -476,20 +795,16 @@ export default function LandingWebsitePage() {
         </div>
       </section>
 
-      {/* SECTION 4: ASYMMETRIC 4-CELL BENTO GRID (With real visual & surface diversity) */}
+      {/* SECTION 6: ASYMMETRIC 4-CELL BENTO GRID */}
       <section id="fitur" className="py-16 lg:py-24 bg-[var(--surface)] border-y border-[var(--border)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl mb-10">
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--brand)] mb-2">
-              Dirancang untuk Kondisi Darurat
-            </p>
             <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[var(--text)] leading-tight">
-              Satu sistem yang tetap berguna saat sinyal melemah.
+              Keunggulan utama untuk warga dan relawan.
             </h2>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            {/* Cell 1: Brand Tinted Surface (7 cols) */}
             <div
               className="lg:col-span-7 rounded-2xl p-7 sm:p-8 text-white flex flex-col justify-between min-h-[280px]"
               style={{ backgroundColor: '#1F5F5B' }}
@@ -514,7 +829,6 @@ export default function LandingWebsitePage() {
               </div>
             </div>
 
-            {/* Cell 2: Real Editorial Photography Surface (5 cols) */}
             <div className="lg:col-span-5 rounded-2xl overflow-hidden border border-[var(--border)] bg-[var(--bg)] flex flex-col">
               <img
                 src="/images/evacuation-ready.jpg"
@@ -545,7 +859,6 @@ export default function LandingWebsitePage() {
               </div>
             </div>
 
-            {/* Cell 3: Cool Slate Surface (5 cols) */}
             <div className="lg:col-span-5 rounded-2xl p-6 sm:p-7 border border-[var(--border)] bg-[var(--surface-subtle)] flex flex-col justify-between">
               <div className="space-y-3">
                 <div className="h-11 w-11 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-[var(--brand)] flex items-center justify-center">
@@ -556,7 +869,7 @@ export default function LandingWebsitePage() {
                 </h3>
                 <p className="text-sm text-[var(--text-muted)] leading-relaxed">
                   Pantau radius bahaya gunung api, gempa bumi terbaru, serta kapasitas dan fasilitas
-                  shelter terdekat lengkap dengan tampilan daftar untuk aksesibilitas pembaca layar.
+                  shelter terdekat lengkap dengan tampilan daftar aksesibel.
                 </p>
               </div>
               <div className="mt-5 pt-4 border-t border-[var(--border)] flex items-center justify-between text-sm">
@@ -567,7 +880,6 @@ export default function LandingWebsitePage() {
               </div>
             </div>
 
-            {/* Cell 4: Crisp White Surface with Channel Breakdown (7 cols) */}
             <div className="lg:col-span-7 rounded-2xl p-6 sm:p-7 border border-[var(--border)] bg-[var(--surface)] flex flex-col justify-between">
               <div className="space-y-3">
                 <div className="flex items-center gap-2">
@@ -583,8 +895,8 @@ export default function LandingWebsitePage() {
                 </h3>
                 <p className="text-sm text-[var(--text-muted)] leading-relaxed max-w-[60ch]">
                   Notifikasi push dikirim saat level naik menggunakan geohash area kasar agar privasi
-                  lokasi rumah terjaga. Warga tanpa aplikasi tetap dapat mengecek lewat bot Telegram
-                  dan relawan dapat membagikan laporan situasi ke grup WhatsApp RT/RW.
+                  lokasi rumah terjaga. Relawan juga bisa membagikan ringkasan situasi ke grup
+                  WhatsApp RT/RW dalam satu ketukan.
                 </p>
               </div>
 
@@ -594,8 +906,8 @@ export default function LandingWebsitePage() {
                   <p className="text-[var(--text-muted)] mt-0.5 font-mono">/status semeru</p>
                 </div>
                 <div className="p-3 rounded-xl bg-[var(--bg)] border border-[var(--border)]">
-                  <p className="font-bold text-[var(--text)]">Mode Simulasi</p>
-                  <p className="text-[var(--text-muted)] mt-0.5">Uji kenaikan level untuk demo</p>
+                  <p className="font-bold text-[var(--text)]">Akun Warga & Relawan</p>
+                  <p className="text-[var(--text-muted)] mt-0.5">Masuk atau gunakan Mode Tamu</p>
                 </div>
                 <div className="p-3 rounded-xl bg-[var(--bg)] border border-[var(--border)]">
                   <p className="font-bold text-[var(--text)]">Privasi UU PDP</p>
@@ -607,7 +919,7 @@ export default function LandingWebsitePage() {
         </div>
       </section>
 
-      {/* SECTION 5: 3-STEP HORIZONTAL EDITORIAL TIMELINE (No cards, hairline top dividers) */}
+      {/* SECTION 7: 3-STEP HORIZONTAL EDITORIAL TIMELINE */}
       <section id="cara-kerja" className="py-16 lg:py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl mb-12">
@@ -615,7 +927,7 @@ export default function LandingWebsitePage() {
               Siap siaga dalam kurang dari 60 detik.
             </h2>
             <p className="mt-3 text-base text-[var(--text-muted)]">
-              Tanpa registrasi rumit dan dapat dilewati kapan saja.
+              Buat akun warga atau relawan untuk menyimpan profil, atau langsung coba tanpa akun.
             </p>
           </div>
 
@@ -623,18 +935,18 @@ export default function LandingWebsitePage() {
             {[
               {
                 num: '01',
-                title: 'Pilih Lokasi di Perangkat',
-                desc: 'Aktifkan GPS atau pilih wilayah secara manual. Koordinat presisi rumah Anda hanya disimpan secara lokal.',
+                title: 'Daftar atau Buka Langsung',
+                desc: 'Masuk dengan akun Tangguh Bumi (Warga/Relawan) atau gunakan Mode Tamu saat butuh informasi cepat.',
               },
               {
                 num: '02',
-                title: 'Sesuaikan Profil Keluarga',
-                desc: 'Catat jumlah anggota, lansia, anak, kebutuhan disabilitas, dan kendaraan agar panduan langsung relevan.',
+                title: 'Atur Lokasi & Profil Keluarga',
+                desc: 'Pilih lokasi via GPS atau manual, lalu catat lansia, anak, disabilitas, dan kendaraan evakuasi.',
               },
               {
                 num: '03',
-                title: 'Terima Panduan & Simpan Offline',
-                desc: 'Pantau Kartu Aksi, simpan titik evakuasi BPBD ke rencana Anda, dan bagikan ke keluarga atau grup RT.',
+                title: 'Pantau Status & Simpan Offline',
+                desc: 'Dapatkan Kartu Aksi, simpan posko BPBD terdekat ke rencana keluarga, dan aktifkan peringatan level.',
               },
             ].map((step) => (
               <div key={step.num} className="pt-6 border-t-2 border-[var(--border)]">
@@ -651,13 +963,13 @@ export default function LandingWebsitePage() {
         </div>
       </section>
 
-      {/* SECTION 6: TRUST & WEBSITE FOOTER */}
+      {/* SECTION 8: TRUST & WEBSITE FOOTER */}
       <footer className="bg-[var(--surface)] border-t border-[var(--border)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
           <div className="rounded-2xl p-7 sm:p-10 bg-[var(--bg)] border border-[var(--border)] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 mb-12">
             <div className="max-w-xl">
               <h2 className="text-2xl sm:text-3xl font-extrabold text-[var(--text)] leading-tight">
-                Cek status bahaya di sekitar rumah Anda sekarang.
+                Mulai lindungi keluarga Anda dengan rencana yang siap dipakai kapan saja.
               </h2>
               <p className="mt-2 text-sm sm:text-base text-[var(--text-muted)]">
                 Gratis, ringan, ramah pembaca layar, dan tetap berfungsi tanpa sinyal internet.
@@ -665,18 +977,18 @@ export default function LandingWebsitePage() {
             </div>
             <div className="flex flex-wrap items-center gap-3 shrink-0">
               <Link
-                href="/beranda"
+                href="/register"
                 className="tb-btn px-6 text-white text-base whitespace-nowrap"
                 style={{ backgroundColor: 'var(--brand)' }}
               >
-                <span>Buka Aplikasi</span>
+                <span>Buat Akun Siaga</span>
                 <ArrowRight className="h-5 w-5" aria-hidden="true" />
               </Link>
               <Link
-                href="/pengaturan#simulasi"
+                href="/beranda"
                 className="tb-btn px-5 border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] text-sm whitespace-nowrap hover:border-[var(--brand)]"
               >
-                Coba Simulasi Juri
+                Buka Aplikasi
               </Link>
             </div>
           </div>
@@ -695,7 +1007,7 @@ export default function LandingWebsitePage() {
             </div>
 
             <div className="md:col-span-3 space-y-2 text-sm">
-              <p className="font-extrabold text-[var(--text)]">Aplikasi Web</p>
+              <p className="font-extrabold text-[var(--text)]">Akses Cepat</p>
               <ul className="space-y-1.5 text-[var(--text-muted)]">
                 <li>
                   <Link href="/beranda" className="hover:text-[var(--brand)]">
@@ -713,8 +1025,13 @@ export default function LandingWebsitePage() {
                   </Link>
                 </li>
                 <li>
-                  <Link href="/belajar" className="hover:text-[var(--brand)]">
-                    Belajar & Kuis
+                  <Link href="/login" className="hover:text-[var(--brand)]">
+                    Masuk Akun
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/register" className="hover:text-[var(--brand)]">
+                    Daftar Akun Baru
                   </Link>
                 </li>
               </ul>
