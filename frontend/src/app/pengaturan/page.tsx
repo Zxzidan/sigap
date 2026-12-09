@@ -516,10 +516,10 @@ export default function SettingsPage() {
       <section className="tb-card p-5 space-y-2 text-xs sm:text-sm text-[var(--text-muted)]">
         <div className="flex items-center gap-2 text-[var(--text)] font-extrabold text-base">
           <Info className="h-5 w-5 text-[var(--brand)]" />
-          <h2>Tentang Tangguh Bumi & Sumber Data</h2>
+          <h2>Tentang SIGAP & Sumber Data</h2>
         </div>
         <p>
-          <strong>Tangguh Bumi</strong> adalah lapisan aksi personal di atas data resmi{' '}
+          <strong>SIGAP (Sistem Informasi Geohazard & Aksi Personal)</strong> adalah lapisan aksi personal di atas data resmi{' '}
           <strong>MAGMA Indonesia · PVMBG, Badan Geologi, Kementerian ESDM</strong>. Aplikasi ini tidak menerbitkan peringatan resmi dan berfungsi sebagai pelengkap kesiapsiagaan warga.
         </p>
       </section>

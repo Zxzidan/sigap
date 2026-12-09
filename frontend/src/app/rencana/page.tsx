@@ -87,7 +87,7 @@ export default function PlanPage() {
         : 'Koordinasi jemputan RT/BPBD';
 
     const text = [
-      '🏠 *RENCANA EVAKUASI KELUARGA — Tangguh Bumi*',
+      '🏠 *RENCANA EVAKUASI KELUARGA — SIGAP*',
       `Anggota rumah: ${profile.household.members} orang (${profile.household.elderly} lansia, ${profile.household.children} anak)`,
       `Kendaraan: ${vehicleLabel}`,
       '',

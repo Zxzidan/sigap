@@ -76,8 +76,8 @@ export default function RegisterPage() {
           <Link href="/" className="inline-flex items-center gap-2.5">
             <Logo size={38} />
             <div className="leading-tight">
-              <span className="font-extrabold text-lg block">Tangguh Bumi</span>
-              <span className="text-xs text-white/80">SIGAP Geohazard</span>
+              <span className="font-extrabold text-lg block">SIGAP</span>
+              <span className="text-xs text-white/80">Sistem Informasi Geohazard & Aksi Personal</span>
             </div>
           </Link>
         </div>
@@ -126,11 +126,11 @@ export default function RegisterPage() {
         <div className="w-full max-w-md mx-auto my-auto py-6">
           <div className="lg:hidden flex items-center gap-2.5 mb-5">
             <Logo size={34} />
-            <span className="font-extrabold text-base text-[var(--text)]">Tangguh Bumi</span>
+            <span className="font-extrabold text-base text-[var(--text)]">SIGAP</span>
           </div>
 
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text)]">
-            Buat Akun Tangguh Bumi
+            Buat Akun SIGAP
           </h1>
           <p className="mt-2 text-sm text-[var(--text-muted)] leading-relaxed">
             Daftar gratis untuk menyimpan preferensi pemantauan dan peran siaga Anda.
@@ -275,7 +275,7 @@ export default function RegisterPage() {
                 className="h-5 w-5 accent-[var(--brand)] shrink-0 mt-0.5"
               />
               <span>
-                Saya memahami Tangguh Bumi adalah pelengkap kesiapsiagaan berbasis data MAGMA PVMBG
+                Saya memahami SIGAP adalah pelengkap kesiapsiagaan berbasis data MAGMA PVMBG
                 dan menyetujui pengelolaan data sesuai prinsip UU PDP.
               </span>
             </label>
