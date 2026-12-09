@@ -50,7 +50,7 @@ export default function EarthquakeDetailPage({
   }
 
   return (
-    <div className="max-w-3xl mx-auto px-4 pt-4 pb-8 space-y-5">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-5 pb-10 space-y-5">
       <div className="flex items-center justify-between">
         <Link
           href="/beranda"

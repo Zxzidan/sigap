@@ -157,7 +157,7 @@ export default function PlanPage() {
   };
 
   return (
-    <div className="max-w-3xl mx-auto px-4 pt-4 pb-8 space-y-5">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-5 pb-10 space-y-5">
       <header className="space-y-1">
         <h1 className="text-2xl font-extrabold text-[var(--text)]">Rencana Siaga</h1>
         <p className="text-sm text-[var(--text-muted)]">

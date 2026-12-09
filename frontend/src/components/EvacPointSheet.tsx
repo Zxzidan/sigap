@@ -19,7 +19,7 @@ export function EvacPointSheet({ point, onClose, onSaveToPlan, savedId }: EvacPo
 
   return (
     <div
-      className="fixed bottom-[64px] inset-x-0 z-[900] max-w-3xl mx-auto px-3 pb-2"
+      className="fixed bottom-4 left-0 sm:left-64 right-0 z-[900] max-w-2xl mx-auto px-3"
       role="region"
       aria-label="Detail titik evakuasi"
     >
