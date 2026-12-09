@@ -1,0 +1,45 @@
+<?php
+
+use App\Http\Controllers\Api\ActionCardController;
+use App\Http\Controllers\Api\CommunityController;
+use App\Http\Controllers\Api\EarthquakeController;
+use App\Http\Controllers\Api\EvacuationPointController;
+use App\Http\Controllers\Api\HazardController;
+use App\Http\Controllers\Api\PushSubscriptionController;
+use App\Http\Controllers\Api\SimulationController;
+use App\Http\Controllers\Api\SummaryController;
+use App\Http\Controllers\Api\TelegramWebhookController;
+use App\Http\Controllers\Api\VolcanoController;
+use Illuminate\Support\Facades\Route;
+
+Route::middleware('throttle:120,1')->group(function (): void {
+    Route::get('/health', fn () => response()->json([
+        'status' => 'ok',
+        'app' => 'Tangguh Bumi API',
+        'timestamp' => now()->toIso8601String(),
+    ]))->name('api.health');
+
+    Route::get('/hazards', [HazardController::class, 'index'])->name('api.hazards.index');
+    Route::get('/volcanoes', [VolcanoController::class, 'index'])->name('api.volcanoes.index');
+    Route::get('/volcanoes/{volcano}', [VolcanoController::class, 'show'])->name('api.volcanoes.show');
+    Route::get('/earthquakes', [EarthquakeController::class, 'index'])->name('api.earthquakes.index');
+    Route::get('/earthquakes/{earthquake}', [EarthquakeController::class, 'show'])->name('api.earthquakes.show');
+    Route::get('/evacuation-points', [EvacuationPointController::class, 'index'])->name('api.evacuation-points.index');
+
+    Route::post('/action-card', [ActionCardController::class, 'store'])->name('api.action-card.store');
+    Route::post('/push/subscribe', [PushSubscriptionController::class, 'store'])->name('api.push.subscribe');
+    Route::delete('/push/subscribe/{id}', [PushSubscriptionController::class, 'destroy'])->name('api.push.unsubscribe');
+
+    Route::post('/summary', [SummaryController::class, 'store'])
+        ->middleware('throttle:30,1')
+        ->name('api.summary.store');
+
+    Route::get('/community/brief', [CommunityController::class, 'brief'])->name('api.community.brief');
+    Route::post('/bot/telegram', [TelegramWebhookController::class, 'handle'])->name('api.bot.telegram');
+
+    Route::prefix('demo')->middleware('throttle:30,1')->group(function (): void {
+        Route::post('/simulate-level', [SimulationController::class, 'simulateLevel'])->name('api.demo.simulate');
+        Route::post('/reset', [SimulationController::class, 'reset'])->name('api.demo.reset');
+        Route::get('/events', [SimulationController::class, 'events'])->name('api.demo.events');
+    });
+});
