@@ -1,0 +1,111 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+:root {
+  --bg: #F7F8FA;
+  --surface: #FFFFFF;
+  --surface-subtle: #EFF3F6;
+  --text: #14202B;
+  --text-muted: #5A6B7B;
+  --brand: #1F5F5B;
+  --brand-hover: #174946;
+  --brand-soft: #E6F3F2;
+  --border: #DCE2E8;
+
+  --status-normal: #2E7D32;
+  --status-waspada: #F9A825;
+  --status-siaga: #EF6C00;
+  --status-awas: #C62828;
+  --status-unknown: #607D8B;
+}
+
+html.dark {
+  --bg: #0F1419;
+  --surface: #1A2129;
+  --surface-subtle: #232D37;
+  --text: #E8EDF2;
+  --text-muted: #9AA9B8;
+  --brand: #4FB3AC;
+  --brand-hover: #3C9992;
+  --brand-soft: #173331;
+  --border: #2B3640;
+}
+
+html.high-contrast {
+  --bg: #FFFFFF;
+  --surface: #FFFFFF;
+  --surface-subtle: #F0F0F0;
+  --text: #000000;
+  --text-muted: #1F2937;
+  --brand: #0B4643;
+  --border: #000000;
+}
+
+html.dark.high-contrast {
+  --bg: #000000;
+  --surface: #0D1117;
+  --surface-subtle: #161B22;
+  --text: #FFFFFF;
+  --text-muted: #E5E7EB;
+  --brand: #5EEAD4;
+  --border: #FFFFFF;
+}
+
+html.large-text {
+  font-size: 20px;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.tb-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.tb-btn {
+  min-height: 48px;
+  border-radius: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1rem;
+  transition: background-color 150ms ease, transform 100ms ease, opacity 150ms ease;
+}
+
+.tb-btn:active {
+  transform: scale(0.98);
+}
+
+.leaflet-container {
+  font-family: inherit;
+  z-index: 1;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+  }
+}
