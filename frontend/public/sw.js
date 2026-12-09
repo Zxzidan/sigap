@@ -1,6 +1,7 @@
-const CACHE_NAME = 'tangguh-bumi-v1';
+const CACHE_NAME = 'tangguh-bumi-v2';
 const APP_SHELL = [
   '/',
+  '/beranda',
   '/peta',
   '/rencana',
   '/belajar',
@@ -8,6 +9,8 @@ const APP_SHELL = [
   '/manifest.webmanifest',
   '/icons/icon-192.svg',
   '/icons/icon-512.svg',
+  '/images/hero-semeru.jpg',
+  '/images/evacuation-ready.jpg',
 ];
 
 self.addEventListener('install', (event) => {
