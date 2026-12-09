@@ -13,10 +13,12 @@ const NAV_ITEMS = [
   { href: '/pengaturan', label: 'Pengaturan', Icon: Settings },
 ];
 
+const PUBLIC_PAGES = ['/', '/login', '/register'];
+
 export function BottomNav() {
   const pathname = usePathname();
 
-  if (pathname === '/') return null;
+  if (PUBLIC_PAGES.includes(pathname)) return null;
 
   return (
     <nav

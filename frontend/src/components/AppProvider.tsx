@@ -3,7 +3,11 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import {
   fetchActionCard,
+  fetchCurrentUser,
   fetchHazards,
+  loginAccount,
+  logoutAccount,
+  registerAccount,
   resetSimulation as apiResetSimulation,
   simulateVolcanoLevel as apiSimulateVolcanoLevel,
 } from '@/lib/api';
@@ -17,12 +21,16 @@ import {
 import { generateOfflineActionCard } from '@/lib/risk-engine';
 import type {
   ActionCardData,
+  AuthUser,
   Earthquake,
   EvacuationPoint,
   SavedLocation,
   UserProfile,
   Volcano,
 } from '@/lib/types';
+
+const AUTH_TOKEN_KEY = 'tb_auth_token';
+const AUTH_USER_KEY = 'tb_auth_user';
 
 export interface ToastNotice {
   id: number;
@@ -33,6 +41,8 @@ export interface ToastNotice {
 
 interface AppContextValue {
   ready: boolean;
+  user: AuthUser | null;
+  authToken: string | null;
   profile: UserProfile;
   primaryLocation: SavedLocation | null;
   volcanoes: Volcano[];
@@ -47,6 +57,15 @@ interface AppContextValue {
   toast: ToastNotice | null;
   dismissToast: () => void;
   showToast: (notice: Omit<ToastNotice, 'id'>) => void;
+  login: (email: string, password: string) => Promise<AuthUser>;
+  register: (payload: {
+    name: string;
+    email: string;
+    role: 'warga' | 'relawan';
+    password: string;
+    password_confirmation: string;
+  }) => Promise<AuthUser>;
+  logout: () => Promise<void>;
   updateProfile: (updater: (prev: UserProfile) => UserProfile) => Promise<void>;
   refreshData: () => Promise<void>;
   triggerSimulation: (volcanoSlug: string, level: 1 | 2 | 3 | 4) => Promise<void>;
@@ -58,6 +77,8 @@ const AppContext = createContext<AppContextValue | null>(null);
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [authToken, setAuthToken] = useState<string | null>(null);
   const [profile, setProfile] = useState<UserProfile>(DEFAULT_PROFILE);
   const [volcanoes, setVolcanoes] = useState<Volcano[]>([]);
   const [earthquakes, setEarthquakes] = useState<Earthquake[]>([]);
@@ -266,8 +287,105 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     });
   }, [profile, showToast, syncWithApi]);
 
+  // Restore auth session from localStorage and verify with /api/auth/me when online
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const savedToken = window.localStorage.getItem(AUTH_TOKEN_KEY);
+    const savedUserRaw = window.localStorage.getItem(AUTH_USER_KEY);
+    if (savedToken) {
+      setAuthToken(savedToken);
+      if (savedUserRaw) {
+        try {
+          setUser(JSON.parse(savedUserRaw) as AuthUser);
+        } catch {
+          // Ignore malformed cache
+        }
+      }
+      if (navigator.onLine) {
+        fetchCurrentUser(savedToken)
+          .then((res) => {
+            setUser(res.user);
+            window.localStorage.setItem(AUTH_USER_KEY, JSON.stringify(res.user));
+          })
+          .catch(() => {
+            window.localStorage.removeItem(AUTH_TOKEN_KEY);
+            window.localStorage.removeItem(AUTH_USER_KEY);
+            setAuthToken(null);
+            setUser(null);
+          });
+      }
+    }
+  }, []);
+
+  const login = useCallback(
+    async (email: string, password: string): Promise<AuthUser> => {
+      const res = await loginAccount({ email, password });
+      setUser(res.user);
+      setAuthToken(res.token);
+      if (typeof window !== 'undefined') {
+        window.localStorage.setItem(AUTH_TOKEN_KEY, res.token);
+        window.localStorage.setItem(AUTH_USER_KEY, JSON.stringify(res.user));
+      }
+      showToast({
+        title: `Selamat datang kembali, ${res.user.name}`,
+        tone: 'success',
+      });
+      return res.user;
+    },
+    [showToast]
+  );
+
+  const register = useCallback(
+    async (payload: {
+      name: string;
+      email: string;
+      role: 'warga' | 'relawan';
+      password: string;
+      password_confirmation: string;
+    }): Promise<AuthUser> => {
+      const res = await registerAccount(payload);
+      setUser(res.user);
+      setAuthToken(res.token);
+      if (typeof window !== 'undefined') {
+        window.localStorage.setItem(AUTH_TOKEN_KEY, res.token);
+        window.localStorage.setItem(AUTH_USER_KEY, JSON.stringify(res.user));
+      }
+      showToast({
+        title: `Akun berhasil dibuat. Selamat datang, ${res.user.name}`,
+        tone: 'success',
+      });
+      return res.user;
+    },
+    [showToast]
+  );
+
+  const logout = useCallback(async () => {
+    if (authToken) {
+      await logoutAccount(authToken).catch(() => {});
+    }
+    setUser(null);
+    setAuthToken(null);
+    if (typeof window !== 'undefined') {
+      window.localStorage.removeItem(AUTH_TOKEN_KEY);
+      window.localStorage.removeItem(AUTH_USER_KEY);
+    }
+    showToast({
+      title: 'Anda telah keluar dari akun',
+      tone: 'info',
+    });
+  }, [authToken, showToast]);
+
   const wipeAllData = useCallback(async () => {
+    if (authToken) {
+      await logoutAccount(authToken).catch(() => {});
+    }
     await clearAllLocalData();
+    if (typeof window !== 'undefined') {
+      window.localStorage.removeItem(AUTH_TOKEN_KEY);
+      window.localStorage.removeItem(AUTH_USER_KEY);
+    }
+    setUser(null);
+    setAuthToken(null);
     setProfile(DEFAULT_PROFILE);
     setActionCard(null);
     showToast({
@@ -275,12 +393,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       body: 'Lokasi, profil siaga, rencana, dan checklist telah dibersihkan dari perangkat.',
       tone: 'info',
     });
-  }, [showToast]);
+  }, [authToken, showToast]);
 
   return (
     <AppContext.Provider
       value={{
         ready,
+        user,
+        authToken,
         profile,
         primaryLocation,
         volcanoes,
@@ -295,6 +415,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         toast,
         dismissToast,
         showToast,
+        login,
+        register,
+        logout,
         updateProfile,
         refreshData,
         triggerSimulation,

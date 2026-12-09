@@ -1,6 +1,7 @@
 import type {
   ActionCardData,
   AiSummaryData,
+  AuthUser,
   Earthquake,
   HazardsPayload,
   HouseholdProfile,
@@ -12,6 +13,17 @@ export const API_BASE_URL =
 
 export const DEMO_TOKEN =
   process.env.NEXT_PUBLIC_DEMO_TOKEN || 'tangguh-bumi-demo-2026';
+
+export class ApiError extends Error {
+  status: number;
+  fieldErrors: Record<string, string[]>;
+
+  constructor(message: string, status: number, fieldErrors: Record<string, string[]> = {}) {
+    super(message);
+    this.status = status;
+    this.fieldErrors = fieldErrors;
+  }
+}
 
 async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${API_BASE_URL}${path}`, {
@@ -25,8 +37,19 @@ async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
   });
 
   if (!response.ok) {
-    const text = await response.text().catch(() => '');
-    throw new Error(`API ${response.status}: ${text || response.statusText}`);
+    let message = response.statusText || 'Permintaan gagal diproses.';
+    let fieldErrors: Record<string, string[]> = {};
+    try {
+      const json = (await response.json()) as {
+        message?: string;
+        errors?: Record<string, string[]>;
+      };
+      if (json.message) message = json.message;
+      if (json.errors) fieldErrors = json.errors;
+    } catch {
+      // Fallback to status text
+    }
+    throw new ApiError(message, response.status, fieldErrors);
   }
 
   return response.json() as Promise<T>;
@@ -155,5 +178,41 @@ export async function sendTelegramBotPreview(text: string): Promise<{
         text,
       },
     }),
+  });
+}
+
+export async function registerAccount(payload: {
+  name: string;
+  email: string;
+  role: 'warga' | 'relawan';
+  password: string;
+  password_confirmation: string;
+}): Promise<{ user: AuthUser; token: string; message: string }> {
+  return fetchJson('/auth/register', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function loginAccount(payload: {
+  email: string;
+  password: string;
+}): Promise<{ user: AuthUser; token: string; message: string }> {
+  return fetchJson('/auth/login', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function fetchCurrentUser(token: string): Promise<{ user: AuthUser }> {
+  return fetchJson('/auth/me', {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+}
+
+export async function logoutAccount(token: string): Promise<{ message: string }> {
+  return fetchJson('/auth/logout', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}` },
   });
 }

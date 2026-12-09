@@ -1,7 +1,9 @@
-const CACHE_NAME = 'tangguh-bumi-v2';
+const CACHE_NAME = 'tangguh-bumi-v3';
 const APP_SHELL = [
   '/',
   '/beranda',
+  '/login',
+  '/register',
   '/peta',
   '/rencana',
   '/belajar',

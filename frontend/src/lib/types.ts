@@ -1,6 +1,14 @@
 export type HazardType = 'VOLCANO' | 'EARTHQUAKE' | 'TSUNAMI' | 'LANDSLIDE';
 export type VolcanoLevel = 0 | 1 | 2 | 3 | 4;
 
+export interface AuthUser {
+  id: number;
+  name: string;
+  email: string;
+  role: 'warga' | 'relawan';
+  created_at?: string | null;
+}
+
 export interface SavedLocation {
   id: string;
   label: string;
