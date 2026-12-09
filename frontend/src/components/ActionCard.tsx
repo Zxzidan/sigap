@@ -64,7 +64,7 @@ export function ActionCard({ card, isOffline = false }: ActionCardProps) {
 
   const shareText = [
     card.is_simulated ? '⚠️ [MODE SIMULASI - UJI COBA]' : null,
-    `📍 *Tangguh Bumi — ${card.subject_name} (${card.level_label})*`,
+    `📍 *SIGAP — ${card.subject_name} (${card.level_label})*`,
     card.distance_km !== null ? `Jarak: ${card.distance_km} km` : null,
     '',
     `*${card.headline}*`,

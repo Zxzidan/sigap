@@ -2,8 +2,8 @@ import type { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Tangguh Bumi — Siaga Bencana Geologi',
-    short_name: 'Tangguh Bumi',
+    name: 'SIGAP — Sistem Informasi Geohazard & Aksi Personal',
+    short_name: 'SIGAP',
     description: 'Dari data teknis MAGMA PVMBG, jadi langkah nyata sesuai lokasi & keluarga Anda.',
     start_url: '/',
     display: 'standalone',

@@ -17,7 +17,7 @@ export function ShareModal({ open, onClose, title, text }: ShareModalProps) {
 
   const waUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
   const tgUrl = `https://t.me/share/url?url=${encodeURIComponent(
-    typeof window !== 'undefined' ? window.location.origin : 'https://tangguhbumi.id'
+    typeof window !== 'undefined' ? window.location.origin : 'https://sigap.id'
   )}&text=${encodeURIComponent(text)}`;
 
   const handleCopy = async () => {

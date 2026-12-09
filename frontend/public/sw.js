@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tangguh-bumi-v3';
+const CACHE_NAME = 'sigap-v4';
 const APP_SHELL = [
   '/',
   '/beranda',
@@ -97,7 +97,7 @@ self.addEventListener('fetch', (event) => {
 
 self.addEventListener('push', (event) => {
   let payload = {
-    title: 'Tangguh Bumi',
+    title: 'SIGAP',
     body: 'Pembaruan status bencana geologi tersedia.',
     url: '/',
   };

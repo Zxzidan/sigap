@@ -109,7 +109,7 @@ export function OnboardingFlow() {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center p-6 text-center bg-[var(--bg)]">
         <Logo size={72} />
-        <h1 className="mt-5 text-2xl font-extrabold tracking-tight text-[var(--text)]">Tangguh Bumi</h1>
+        <h1 className="mt-5 text-2xl font-extrabold tracking-tight text-[var(--text)]">SIGAP</h1>
         <p className="mt-2 text-base text-[var(--text-muted)]">Dari data teknis, jadi langkah nyata.</p>
       </div>
     );
@@ -122,7 +122,7 @@ export function OnboardingFlow() {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Logo size={32} />
-            <span className="font-bold text-sm text-[var(--text)]">Tangguh Bumi</span>
+            <span className="font-bold text-sm text-[var(--text)]">SIGAP</span>
           </div>
           <button
             type="button"

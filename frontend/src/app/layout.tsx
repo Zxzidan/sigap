@@ -4,14 +4,14 @@ import { AppProvider } from '@/components/AppProvider';
 import { AppShell } from '@/components/AppShell';
 
 export const metadata: Metadata = {
-  title: 'Tangguh Bumi | Dari Data Teknis MAGMA, Jadi Langkah Nyata',
+  title: 'SIGAP | Dari Data Teknis MAGMA, Jadi Langkah Nyata',
   description:
     'Website dan PWA pendamping siaga bencana geologi berbasis data resmi MAGMA PVMBG: panduan tindakan personal, peta evakuasi, dan mode offline.',
   manifest: '/manifest.webmanifest',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
-    title: 'Tangguh Bumi',
+    title: 'SIGAP',
   },
 };
 

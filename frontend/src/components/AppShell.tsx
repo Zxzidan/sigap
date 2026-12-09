@@ -70,7 +70,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         .slice(0, 2)
         .map((w) => w[0]?.toUpperCase() ?? '')
         .join('')
-    : 'TB';
+    : 'SG';
 
   const handleSignOut = async () => {
     setUserMenuOpen(false);
@@ -145,7 +145,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Link href="/" className="flex items-center ms-1 md:me-12 gap-2.5">
               <Logo size={30} />
               <span className="self-center text-base sm:text-lg font-extrabold tracking-tight whitespace-nowrap text-[var(--text)]">
-                Tangguh Bumi
+                SIGAP
               </span>
             </Link>
           </div>
