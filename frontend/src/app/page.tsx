@@ -228,10 +228,10 @@ export default function LandingWebsitePage() {
             <Logo size={36} />
             <div className="leading-tight">
               <span className="font-extrabold text-base sm:text-lg tracking-tight text-[var(--text)] block">
-                Tangguh Bumi
+                SIGAP
               </span>
               <span className="text-[11px] font-semibold text-[var(--text-muted)] hidden sm:block">
-                SIGAP Geohazard
+                Geohazard & Aksi Personal
               </span>
             </div>
           </Link>
@@ -321,7 +321,7 @@ export default function LandingWebsitePage() {
                 onClick={() => setMobileMenuOpen(false)}
                 className="py-2.5 px-3 rounded-xl hover:bg-[var(--surface-subtle)]"
               >
-                Tentang Tangguh Bumi
+                Tentang SIGAP
               </a>
               <a
                 href="#overview"
@@ -399,7 +399,7 @@ export default function LandingWebsitePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           <div className="lg:col-span-6 space-y-6">
             <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--brand)]">
-              Tangguh Bumi · Platform Siaga Bencana Geologi
+              SIGAP · Sistem Informasi Geohazard & Aksi Personal
             </p>
 
             <h1 className="text-4xl sm:text-5xl lg:text-[3.5rem] font-extrabold tracking-tight leading-[1.08] text-[var(--text)]">
@@ -407,7 +407,7 @@ export default function LandingWebsitePage() {
             </h1>
 
             <p className="text-base sm:text-lg text-[var(--text-muted)] leading-relaxed max-w-[54ch]">
-              Tangguh Bumi menerjemahkan data resmi MAGMA PVMBG menjadi panduan evakuasi personal
+              SIGAP menerjemahkan data resmi MAGMA PVMBG menjadi panduan evakuasi personal
               sesuai lokasi dan keluarga Anda, bahkan saat offline.
             </p>
 
@@ -528,24 +528,32 @@ export default function LandingWebsitePage() {
               <Logo size={40} />
               <div>
                 <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text)]">
-                  Mengenal Tangguh Bumi
+                  Mengenal SIGAP
                 </h2>
                 <p className="text-xs font-semibold text-[var(--brand)]">
-                  SIGAP · Sistem Informasi Geohazard & Aksi Personal
+                  Sistem Informasi Geohazard & Aksi Personal
                 </p>
               </div>
             </div>
             <p className="text-base text-[var(--text-muted)] leading-relaxed max-w-[48ch]">
               Indonesia berada di Cincin Api Pasifik dengan lebih dari seratus gunung api aktif.
-              Tangguh Bumi hadir sebagai pendamping digital yang mengubah informasi kebencanaan
-              geologi resmi menjadi langkah keselamatan yang tenang, sederhana, dan langsung bisa
-              dijalankan setiap keluarga.
+              SIGAP hadir sebagai pendamping digital yang mengubah informasi kebencanaan geologi
+              resmi menjadi langkah keselamatan yang tenang, sederhana, dan langsung bisa dijalankan
+              setiap keluarga.
             </p>
           </div>
 
           <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="p-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] space-y-2">
-              <p className="text-xs font-mono font-bold text-[var(--brand)]">TANGGUH</p>
+              <p className="text-xs font-mono font-bold text-[var(--brand)]">SI · SISTEM INFORMASI</p>
+              <h3 className="font-extrabold text-base text-[var(--text)]">Berbasis Sumber Resmi</h3>
+              <p className="text-sm text-[var(--text-muted)] leading-relaxed">
+                Terhubung dengan data gunung api, VONA, gempa bumi, dan potensi tsunami resmi dari
+                MAGMA PVMBG Kementerian ESDM.
+              </p>
+            </div>
+            <div className="p-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] space-y-2">
+              <p className="text-xs font-mono font-bold text-[var(--brand)]">G · GEOHAZARD</p>
               <h3 className="font-extrabold text-base text-[var(--text)]">Tetap Hidup Tanpa Sinyal</h3>
               <p className="text-sm text-[var(--text-muted)] leading-relaxed">
                 Dirancang offline-first agar rencana evakuasi, checklist, dan panduan terakhir tetap
@@ -553,16 +561,8 @@ export default function LandingWebsitePage() {
               </p>
             </div>
             <div className="p-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] space-y-2">
-              <p className="text-xs font-mono font-bold text-[var(--brand)]">BUMI</p>
-              <h3 className="font-extrabold text-base text-[var(--text)]">Fokus Bencana Geologi</h3>
-              <p className="text-sm text-[var(--text-muted)] leading-relaxed">
-                Terhubung dengan data gunung api, VONA, gempa bumi, dan potensi tsunami resmi dari
-                MAGMA PVMBG Kementerian ESDM.
-              </p>
-            </div>
-            <div className="p-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] space-y-2">
-              <p className="text-xs font-mono font-bold text-[var(--brand)]">SIGAP</p>
-              <h3 className="font-extrabold text-base text-[var(--text)]">Aksi Personal & Inklusif</h3>
+              <p className="text-xs font-mono font-bold text-[var(--brand)]">AP · AKSI PERSONAL</p>
+              <h3 className="font-extrabold text-base text-[var(--text)]">Inklusif untuk Keluarga</h3>
               <p className="text-sm text-[var(--text-muted)] leading-relaxed">
                 Bukan sekadar peta data, melainkan langkah konkret yang mempertimbangkan lansia,
                 anak, disabilitas, dan relawan warga.
@@ -583,7 +583,7 @@ export default function LandingWebsitePage() {
               Lima modul inti dalam satu aplikasi web siap siaga.
             </h2>
             <p className="mt-3 text-base text-[var(--text-muted)] leading-relaxed max-w-[62ch]">
-              Pilih salah satu modul di bawah untuk melihat bagaimana Tangguh Bumi bekerja dari
+              Pilih salah satu modul di bawah untuk melihat bagaimana SIGAP bekerja dari
               pemantauan status hingga evakuasi offline.
             </p>
           </div>
@@ -593,7 +593,7 @@ export default function LandingWebsitePage() {
             <div
               className="lg:col-span-4 flex flex-row lg:flex-col gap-2 overflow-x-auto pb-1 lg:pb-0"
               role="tablist"
-              aria-label="Pilih modul aplikasi Tangguh Bumi"
+              aria-label="Pilih modul aplikasi SIGAP"
             >
               {(Object.keys(APP_OVERVIEW_MODULES) as OverviewKey[]).map((key, idx) => {
                 const mod = APP_OVERVIEW_MODULES[key];
@@ -729,7 +729,7 @@ export default function LandingWebsitePage() {
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[var(--border)]">
                   <span className="text-sm font-extrabold text-[var(--brand)]">
-                    Kartu Aksi Personal Tangguh Bumi
+                    Kartu Aksi Personal SIGAP
                   </span>
 
                   <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Pilih contoh profil pengguna">
@@ -936,7 +936,7 @@ export default function LandingWebsitePage() {
               {
                 num: '01',
                 title: 'Daftar atau Buka Langsung',
-                desc: 'Masuk dengan akun Tangguh Bumi (Warga/Relawan) atau gunakan Mode Tamu saat butuh informasi cepat.',
+                desc: 'Masuk dengan akun SIGAP (Warga/Relawan) atau gunakan Mode Tamu saat butuh informasi cepat.',
               },
               {
                 num: '02',
@@ -997,7 +997,7 @@ export default function LandingWebsitePage() {
             <div className="md:col-span-5 space-y-3">
               <div className="flex items-center gap-2.5">
                 <Logo size={32} />
-                <span className="font-extrabold text-base text-[var(--text)]">Tangguh Bumi</span>
+                <span className="font-extrabold text-base text-[var(--text)]">SIGAP</span>
               </div>
               <p className="text-sm text-[var(--text-muted)] max-w-[44ch] leading-relaxed">
                 Lapisan aksi personal berbasis data resmi MAGMA Indonesia PVMBG, Badan Geologi,
@@ -1066,7 +1066,7 @@ export default function LandingWebsitePage() {
           </div>
 
           <div className="pt-6 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
-            <span>Tangguh Bumi · Dari data teknis, jadi langkah nyata.</span>
+            <span>SIGAP · Dari data teknis, jadi langkah nyata.</span>
             <span>Selalu ikuti arahan resmi PVMBG, BMKG, dan BPBD setempat.</span>
           </div>
         </div>
