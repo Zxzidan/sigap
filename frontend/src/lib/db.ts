@@ -1,4 +1,5 @@
 import Dexie, { type Table } from 'dexie';
+import { PRESET_LOCATIONS } from './geo';
 import type {
   ActionCardData,
   Earthquake,
@@ -23,8 +24,8 @@ export interface CacheMetaRecord {
 
 export const DEFAULT_PROFILE: UserProfile = {
   id: 'default',
-  onboarded: false,
-  locations: [],
+  onboarded: true,
+  locations: [{ ...PRESET_LOCATIONS[0], isPrimary: true }],
   household: {
     members: 3,
     elderly: 1,

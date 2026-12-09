@@ -18,6 +18,7 @@ import {
   getUserProfile,
   saveUserProfile,
 } from '@/lib/db';
+import { PRESET_LOCATIONS } from '@/lib/geo';
 import { generateOfflineActionCard } from '@/lib/risk-engine';
 import type {
   ActionCardData,
@@ -119,7 +120,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const primaryLocation =
-    profile.locations.find((loc) => loc.isPrimary) ?? profile.locations[0] ?? null;
+    profile.locations.find((loc) => loc.isPrimary) ??
+    profile.locations[0] ??
+    PRESET_LOCATIONS[0];
 
   const loadFromCache = useCallback(async () => {
     const [cachedProfile, cachedVolcanoes, cachedQuakes, cachedEvacs, cachedMeta] =
@@ -146,7 +149,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const syncWithApi = useCallback(
     async (activeProfile: UserProfile, fallbackVolcanoes?: Volcano[]) => {
       const loc =
-        activeProfile.locations.find((l) => l.isPrimary) ?? activeProfile.locations[0] ?? null;
+        activeProfile.locations.find((l) => l.isPrimary) ??
+        activeProfile.locations[0] ??
+        PRESET_LOCATIONS[0];
       const lat = loc?.lat ?? null;
       const lng = loc?.lng ?? null;
 
