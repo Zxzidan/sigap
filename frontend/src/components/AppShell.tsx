@@ -1,100 +1,380 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { BookOpen, ClipboardCheck, Home, LogIn, LogOut, Map, Settings, User } from 'lucide-react';
+import { usePathname, useRouter } from 'next/navigation';
+import {
+  BellRing,
+  BookOpen,
+  ClipboardCheck,
+  Flame,
+  Home,
+  LayoutDashboard,
+  LogIn,
+  LogOut,
+  Map,
+  Menu,
+  Settings,
+  User,
+  X,
+} from 'lucide-react';
 import { Logo } from './Logo';
 import { OfflineBanner } from './OfflineBanner';
 import { SimulationRibbon } from './SimulationRibbon';
 import { ToastBanner } from './ToastBanner';
-import { BottomNav } from './BottomNav';
 import { useApp } from './AppProvider';
-
-const APP_NAV = [
-  { href: '/beranda', label: 'Status Saya', Icon: Home },
-  { href: '/peta', label: 'Peta Bahaya', Icon: Map },
-  { href: '/rencana', label: 'Rencana Siaga', Icon: ClipboardCheck },
-  { href: '/belajar', label: 'Belajar', Icon: BookOpen },
-  { href: '/pengaturan', label: 'Pengaturan', Icon: Settings },
-];
 
 const PUBLIC_PAGES = ['/', '/login', '/register'];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { user, logout } = useApp();
+  const router = useRouter();
+  const { user, logout, volcanoes, isOffline, isSimulationActive } = useApp();
+
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement | null>(null);
+
   const isPublicPage = PUBLIC_PAGES.includes(pathname);
 
+  // Close drawer & user menu on route change
+  useEffect(() => {
+    setSidebarOpen(false);
+    setUserMenuOpen(false);
+  }, [pathname]);
+
+  // Close user dropdown on outside click
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setUserMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  if (isPublicPage) {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <ToastBanner />
+        <main className="flex-1">{children}</main>
+      </div>
+    );
+  }
+
+  const elevatedVolcanoCount = volcanoes.filter((v) => v.level >= 2).length;
+  const userInitials = user
+    ? user.name
+        .split(' ')
+        .slice(0, 2)
+        .map((w) => w[0]?.toUpperCase() ?? '')
+        .join('')
+    : 'TB';
+
+  const handleSignOut = async () => {
+    setUserMenuOpen(false);
+    await logout();
+    router.push('/');
+  };
+
+  const navItems = [
+    {
+      href: '/beranda',
+      label: 'Dashboard',
+      Icon: LayoutDashboard,
+      badge: null as null | { text: string; tone: 'neutral' | 'danger' | 'brand' },
+    },
+    {
+      href: '/peta',
+      label: 'Peta Bahaya',
+      Icon: Map,
+      badge: { text: 'Live', tone: 'brand' as const },
+    },
+    {
+      href: '/gunung/semeru',
+      label: 'Status Gunung Api',
+      Icon: Flame,
+      badge:
+        elevatedVolcanoCount > 0
+          ? { text: String(elevatedVolcanoCount), tone: 'danger' as const }
+          : null,
+    },
+    {
+      href: '/rencana',
+      label: 'Rencana & Tas Siaga',
+      Icon: ClipboardCheck,
+      badge: { text: 'Offline', tone: 'neutral' as const },
+    },
+    {
+      href: '/belajar',
+      label: 'Belajar & Kuis',
+      Icon: BookOpen,
+      badge: null,
+    },
+    {
+      href: '/pengaturan',
+      label: 'Pengaturan & Simulasi',
+      Icon: Settings,
+      badge: isSimulationActive ? { text: 'SIM', tone: 'danger' as const } : null,
+    },
+  ];
+
   return (
-    <div className="min-h-screen flex flex-col">
-      <SimulationRibbon />
-      <OfflineBanner />
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
       <ToastBanner />
 
-      {!isPublicPage && (
-        <header className="no-print hidden md:block sticky top-0 z-[950] h-[68px] bg-[var(--surface)]/95 backdrop-blur border-b border-[var(--border)]">
-          <div className="max-w-7xl mx-auto h-full px-6 flex items-center justify-between gap-4">
-            <Link href="/" className="flex items-center gap-2.5 shrink-0">
-              <Logo size={34} />
-              <span className="font-extrabold text-base tracking-tight text-[var(--text)]">
+      {/* FIXED TOP BAR (Flowbite Dashboard Pattern) */}
+      <nav
+        aria-label="Top navigation bar"
+        className="no-print fixed top-0 z-50 w-full h-14 bg-[var(--surface)] border-b border-[var(--border)]"
+      >
+        <div className="h-full px-3 lg:px-5 lg:pl-3 flex items-center justify-between">
+          <div className="flex items-center justify-start gap-2">
+            <button
+              type="button"
+              onClick={() => setSidebarOpen((v) => !v)}
+              aria-controls="top-bar-sidebar"
+              aria-expanded={sidebarOpen}
+              className="sm:hidden inline-flex items-center justify-center p-2 rounded-lg text-[var(--text)] hover:bg-[var(--surface-subtle)] focus:outline-none focus:ring-2 focus:ring-[var(--brand)]"
+            >
+              <span className="sr-only">Buka sidebar</span>
+              {sidebarOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            </button>
+
+            <Link href="/" className="flex items-center ms-1 md:me-12 gap-2.5">
+              <Logo size={30} />
+              <span className="self-center text-base sm:text-lg font-extrabold tracking-tight whitespace-nowrap text-[var(--text)]">
                 Tangguh Bumi
               </span>
             </Link>
+          </div>
 
-            <nav aria-label="Navigasi aplikasi desktop" className="flex items-center gap-1">
-              {APP_NAV.map(({ href, label, Icon }) => {
-                const active = pathname === href || pathname.startsWith(`${href}/`);
-                return (
-                  <Link
-                    key={href}
-                    href={href}
-                    aria-current={active ? 'page' : undefined}
-                    className={`h-10 px-3 rounded-xl text-sm font-semibold inline-flex items-center gap-1.5 whitespace-nowrap transition-colors ${
-                      active
-                        ? 'bg-[var(--brand-soft)] text-[var(--brand)]'
-                        : 'text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-subtle)]'
-                    }`}
-                  >
-                    <Icon className="h-4 w-4" aria-hidden="true" />
-                    <span>{label}</span>
-                  </Link>
-                );
-              })}
-            </nav>
+          <div className="flex items-center gap-3">
+            {/* Connection / Mode Status Pill */}
+            <span
+              className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${
+                isOffline
+                  ? 'bg-amber-50 text-amber-900 border-amber-300'
+                  : 'bg-[var(--brand-soft)] text-[var(--brand)] border-[var(--brand)]/25'
+              }`}
+            >
+              <span
+                className="h-2 w-2 rounded-full"
+                style={{ backgroundColor: isOffline ? '#D97706' : '#2E7D32' }}
+              />
+              <span>{isOffline ? 'Mode Offline' : 'MAGMA Terhubung'}</span>
+            </span>
 
-            <div className="flex items-center gap-2 shrink-0">
-              {user ? (
-                <>
-                  <span className="h-9 px-3 rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)] text-xs font-bold text-[var(--text)] inline-flex items-center gap-1.5">
-                    <User className="h-3.5 w-3.5 text-[var(--brand)]" aria-hidden="true" />
-                    <span className="max-w-[120px] truncate">{user.name}</span>
-                  </span>
-                  <button
-                    type="button"
-                    onClick={logout}
-                    className="h-9 px-3 rounded-xl border border-[var(--border)] text-xs font-bold text-[var(--text-muted)] hover:text-[var(--text)] inline-flex items-center gap-1.5"
-                  >
-                    <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Keluar</span>
-                  </button>
-                </>
-              ) : (
-                <Link
-                  href="/login"
-                  className="h-9 px-3.5 rounded-xl bg-[var(--brand)] text-white text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap"
+            {/* User Profile Dropdown */}
+            <div className="relative" ref={dropdownRef}>
+              <button
+                type="button"
+                onClick={() => setUserMenuOpen((v) => !v)}
+                aria-expanded={userMenuOpen}
+                aria-haspopup="menu"
+                className="flex items-center gap-2 text-sm rounded-full focus:outline-none focus:ring-2 focus:ring-[var(--brand)] p-0.5"
+              >
+                <span className="sr-only">Buka menu pengguna</span>
+                <span
+                  className="w-9 h-9 rounded-full flex items-center justify-center font-extrabold text-xs text-white shadow-sm"
+                  style={{ backgroundColor: 'var(--brand)' }}
                 >
-                  <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Masuk</span>
-                </Link>
+                  {user ? userInitials : <User className="w-4 h-4" />}
+                </span>
+              </button>
+
+              {userMenuOpen && (
+                <div
+                  id="dropdown-user"
+                  role="menu"
+                  className="absolute right-0 mt-2 z-50 w-56 bg-[var(--surface)] border border-[var(--border)] rounded-xl shadow-xl overflow-hidden"
+                >
+                  <div className="px-4 py-3 border-b border-[var(--border)] bg-[var(--surface-subtle)]/60">
+                    <p className="text-sm font-bold text-[var(--text)] truncate">
+                      {user ? user.name : 'Mode Tamu (Offline)'}
+                    </p>
+                    <p className="text-xs text-[var(--text-muted)] truncate">
+                      {user ? user.email : 'Data tersimpan di perangkat'}
+                    </p>
+                  </div>
+                  <ul className="p-2 text-sm font-medium space-y-0.5">
+                    <li>
+                      <Link
+                        href="/beranda"
+                        role="menuitem"
+                        className="flex items-center gap-2 w-full px-3 py-2 rounded-lg text-[var(--text)] hover:bg-[var(--surface-subtle)]"
+                      >
+                        <LayoutDashboard className="w-4 h-4 text-[var(--brand)]" />
+                        <span>Dashboard</span>
+                      </Link>
+                    </li>
+                    <li>
+                      <Link
+                        href="/rencana"
+                        role="menuitem"
+                        className="flex items-center gap-2 w-full px-3 py-2 rounded-lg text-[var(--text)] hover:bg-[var(--surface-subtle)]"
+                      >
+                        <ClipboardCheck className="w-4 h-4 text-[var(--brand)]" />
+                        <span>Rencana Siaga</span>
+                      </Link>
+                    </li>
+                    <li>
+                      <Link
+                        href="/pengaturan"
+                        role="menuitem"
+                        className="flex items-center gap-2 w-full px-3 py-2 rounded-lg text-[var(--text)] hover:bg-[var(--surface-subtle)]"
+                      >
+                        <Settings className="w-4 h-4 text-[var(--brand)]" />
+                        <span>Pengaturan</span>
+                      </Link>
+                    </li>
+                    <li>
+                      <Link
+                        href="/"
+                        role="menuitem"
+                        className="flex items-center gap-2 w-full px-3 py-2 rounded-lg text-[var(--text)] hover:bg-[var(--surface-subtle)]"
+                      >
+                        <Home className="w-4 h-4 text-[var(--text-muted)]" />
+                        <span>Landing Page</span>
+                      </Link>
+                    </li>
+                    <li className="pt-1 mt-1 border-t border-[var(--border)]">
+                      {user ? (
+                        <button
+                          type="button"
+                          onClick={handleSignOut}
+                          role="menuitem"
+                          className="flex items-center gap-2 w-full px-3 py-2 rounded-lg text-rose-700 hover:bg-rose-50 text-left font-semibold"
+                        >
+                          <LogOut className="w-4 h-4" />
+                          <span>Keluar</span>
+                        </button>
+                      ) : (
+                        <Link
+                          href="/login"
+                          role="menuitem"
+                          className="flex items-center gap-2 w-full px-3 py-2 rounded-lg text-[var(--brand)] hover:bg-[var(--brand-soft)] font-semibold"
+                        >
+                          <LogIn className="w-4 h-4" />
+                          <span>Masuk / Daftar</span>
+                        </Link>
+                      )}
+                    </li>
+                  </ul>
+                </div>
               )}
             </div>
           </div>
-        </header>
+        </div>
+      </nav>
+
+      {/* Mobile Drawer Backdrop */}
+      {sidebarOpen && (
+        <div
+          className="no-print fixed inset-0 z-30 bg-black/40 sm:hidden"
+          onClick={() => setSidebarOpen(false)}
+          aria-hidden="true"
+        />
       )}
 
-      <main className={`flex-1 ${isPublicPage ? '' : 'pb-24 md:pb-12'}`}>{children}</main>
-      <BottomNav />
+      {/* FIXED LEFT SIDEBAR (w-64, Flowbite Pattern) */}
+      <aside
+        id="top-bar-sidebar"
+        aria-label="Sidebar navigasi dashboard"
+        className={`no-print fixed top-0 left-0 z-40 w-64 h-full pt-14 transition-transform duration-200 ${
+          sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+        } sm:translate-x-0`}
+      >
+        <div className="h-full px-3 py-4 overflow-y-auto bg-[var(--surface)] border-e border-[var(--border)] flex flex-col justify-between">
+          <div>
+            <p className="px-2.5 mb-2 text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+              Menu Utama
+            </p>
+            <ul className="space-y-1.5 font-medium">
+              {navItems.map(({ href, label, Icon, badge }) => {
+                const active =
+                  href === '/gunung/semeru'
+                    ? pathname.startsWith('/gunung') || pathname.startsWith('/gempa')
+                    : pathname === href || pathname.startsWith(`${href}/`);
+                return (
+                  <li key={href}>
+                    <Link
+                      href={href}
+                      aria-current={active ? 'page' : undefined}
+                      className={`flex items-center px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors group ${
+                        active
+                          ? 'bg-[var(--brand-soft)] text-[var(--brand)]'
+                          : 'text-[var(--text)] hover:bg-[var(--surface-subtle)]'
+                      }`}
+                    >
+                      <Icon
+                        className={`shrink-0 w-5 h-5 transition-colors ${
+                          active
+                            ? 'text-[var(--brand)]'
+                            : 'text-[var(--text-muted)] group-hover:text-[var(--brand)]'
+                        }`}
+                        aria-hidden="true"
+                      />
+                      <span className="flex-1 ms-3 whitespace-nowrap truncate">{label}</span>
+                      {badge && (
+                        <span
+                          className={`ms-2 text-xs font-bold px-2 py-0.5 rounded-full ${
+                            badge.tone === 'danger'
+                              ? 'bg-rose-100 text-rose-800 border border-rose-200'
+                              : badge.tone === 'brand'
+                              ? 'bg-[var(--brand)] text-white'
+                              : 'bg-[var(--surface-subtle)] text-[var(--text-muted)] border border-[var(--border)]'
+                          }`}
+                        >
+                          {badge.text}
+                        </span>
+                      )}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+
+          {/* Bottom Sidebar Footer */}
+          <div className="pt-4 mt-6 border-t border-[var(--border)] space-y-1.5">
+            <Link
+              href="/pengaturan#simulasi"
+              className="flex items-center px-3 py-2 rounded-xl text-xs font-bold text-[var(--text-muted)] hover:bg-[var(--surface-subtle)] hover:text-[var(--text)]"
+            >
+              <BellRing className="w-4 h-4 me-2.5 text-[var(--brand)]" aria-hidden="true" />
+              <span>Simulasi & Bot Telegram</span>
+            </Link>
+
+            {user ? (
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className="flex items-center w-full px-3 py-2.5 rounded-xl text-sm font-semibold text-rose-700 hover:bg-rose-50 transition-colors"
+              >
+                <LogOut className="w-5 h-5 me-3" aria-hidden="true" />
+                <span>Keluar</span>
+              </button>
+            ) : (
+              <Link
+                href="/login"
+                className="flex items-center px-3 py-2.5 rounded-xl text-sm font-semibold text-[var(--brand)] hover:bg-[var(--brand-soft)] transition-colors"
+              >
+                <LogIn className="w-5 h-5 me-3" aria-hidden="true" />
+                <span>Masuk / Daftar</span>
+              </Link>
+            )}
+          </div>
+        </div>
+      </aside>
+
+      {/* MAIN DASHBOARD CANVAS (sm:ml-64 pt-14) */}
+      <div className="sm:ml-64 pt-14 min-h-screen flex flex-col">
+        <SimulationRibbon />
+        <OfflineBanner />
+        <main className="flex-1">{children}</main>
+      </div>
     </div>
   );
 }
