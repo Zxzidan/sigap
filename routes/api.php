@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\ActionCardController;
+use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CommunityController;
 use App\Http\Controllers\Api\EarthquakeController;
 use App\Http\Controllers\Api\EvacuationPointController;
@@ -36,6 +37,13 @@ Route::middleware('throttle:120,1')->group(function (): void {
 
     Route::get('/community/brief', [CommunityController::class, 'brief'])->name('api.community.brief');
     Route::post('/bot/telegram', [TelegramWebhookController::class, 'handle'])->name('api.bot.telegram');
+
+    Route::prefix('auth')->middleware('throttle:20,1')->group(function (): void {
+        Route::post('/register', [AuthController::class, 'register'])->name('api.auth.register');
+        Route::post('/login', [AuthController::class, 'login'])->name('api.auth.login');
+        Route::get('/me', [AuthController::class, 'me'])->name('api.auth.me');
+        Route::post('/logout', [AuthController::class, 'logout'])->name('api.auth.logout');
+    });
 
     Route::prefix('demo')->middleware('throttle:30,1')->group(function (): void {
         Route::post('/simulate-level', [SimulationController::class, 'simulateLevel'])->name('api.demo.simulate');
