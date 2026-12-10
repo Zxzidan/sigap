@@ -108,7 +108,7 @@ export default function RegisterPage() {
       </aside>
 
       {/* Right Register Form Column */}
-      <div className="lg:col-span-7 flex flex-col justify-between px-5 py-6 sm:px-10 lg:px-16">
+      <div className="lg:col-span-7 flex flex-col justify-between px-5 py-6 sm:px-10 lg:px-14">
         <div className="flex items-center justify-between">
           <Link
             href="/"
@@ -123,7 +123,7 @@ export default function RegisterPage() {
           </Link>
         </div>
 
-        <div className="w-full max-w-md mx-auto my-auto py-6">
+        <div className="w-full max-w-xl mx-auto my-auto py-8">
           <div className="lg:hidden flex items-center gap-2.5 mb-5">
             <Logo size={34} />
             <span className="font-extrabold text-base text-[var(--text)]">SIGAP</span>
@@ -147,10 +147,9 @@ export default function RegisterPage() {
           )}
 
           <form onSubmit={handleSubmit} className="mt-5 space-y-4" noValidate>
-            {/* Role Selector */}
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <span className="block text-sm font-bold text-[var(--text)]">Peran Pengguna</span>
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 {(
                   [
                     { id: 'warga', label: 'Warga / Keluarga', desc: 'Panduan rumah tangga', Icon: Users },
@@ -163,18 +162,18 @@ export default function RegisterPage() {
                       key={id}
                       type="button"
                       onClick={() => setRole(id)}
-                      className={`p-3 rounded-xl border text-left transition-colors ${
+                      className={`p-4 rounded-xl border text-left transition-colors ${
                         active
                           ? 'border-[var(--brand)] bg-[var(--brand-soft)]'
                           : 'border-[var(--border)] bg-[var(--surface)]'
                       }`}
                     >
-                      <div className="flex items-center justify-between gap-1">
-                        <Icon className="h-4 w-4 text-[var(--brand)]" aria-hidden="true" />
+                      <div className="flex items-center justify-between gap-2">
+                        <Icon className="h-5 w-5 text-[var(--brand)]" aria-hidden="true" />
                         {active && <Check className="h-4 w-4 text-[var(--brand)]" aria-hidden="true" />}
                       </div>
-                      <p className="font-bold text-xs sm:text-sm text-[var(--text)] mt-1.5">{label}</p>
-                      <p className="text-[11px] text-[var(--text-muted)]">{desc}</p>
+                      <p className="font-bold text-sm text-[var(--text)] mt-2">{label}</p>
+                      <p className="text-xs text-[var(--text-muted)] mt-0.5">{desc}</p>
                     </button>
                   );
                 })}
@@ -219,7 +218,7 @@ export default function RegisterPage() {
               )}
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
                 <label htmlFor="reg-password" className="block text-sm font-bold text-[var(--text)]">
                   Kata Sandi

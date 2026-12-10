@@ -3,7 +3,6 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import {
-  Activity,
   ArrowRight,
   BellRing,
   BookOpen,
@@ -168,8 +167,41 @@ const PERSONA_CARDS: Record<
   },
 };
 
+const PARTNER_AGENCIES = [
+  {
+    id: 'esdm',
+    name: 'Kementerian ESDM',
+    logo: '/images/partners/esdm.svg',
+    href: 'https://www.esdm.go.id',
+  },
+  {
+    id: 'pvmbg',
+    name: 'PVMBG · MAGMA Indonesia',
+    logo: '/images/partners/pvmbg.svg',
+    href: 'https://magma.esdm.go.id',
+  },
+  {
+    id: 'bmkg',
+    name: 'BMKG',
+    logo: '/images/partners/bmkg.png',
+    href: 'https://www.bmkg.go.id',
+  },
+  {
+    id: 'bnpb',
+    name: 'BNPB',
+    logo: '/images/partners/bnpb.png',
+    href: 'https://bnpb.go.id',
+  },
+  {
+    id: 'basarnas',
+    name: 'BASARNAS',
+    logo: '/images/partners/basarnas.png',
+    href: 'https://basarnas.go.id',
+  },
+];
+
 export default function LandingWebsitePage() {
-  const { user, logout, volcanoes, earthquakes, lastUpdatedAt } = useApp();
+  const { user, logout, volcanoes, lastUpdatedAt } = useApp();
   const [overviewTab, setOverviewTab] = useState<OverviewKey>('beranda');
   const [persona, setPersona] = useState<PersonaKey>('keluarga');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -178,46 +210,6 @@ export default function LandingWebsitePage() {
   const activeOverview = APP_OVERVIEW_MODULES[overviewTab];
   const ActiveOverviewIcon = activeOverview.Icon;
   const activePersona = PERSONA_CARDS[persona];
-
-  const featuredVolcanoes =
-    volcanoes.length > 0
-      ? volcanoes.slice(0, 4)
-      : [
-          {
-            slug: 'semeru',
-            name: 'Gunung Semeru',
-            province: 'Jawa Timur',
-            level: 2 as const,
-            level_label: 'Waspada',
-            danger_radius_km: 8,
-          },
-          {
-            slug: 'merapi',
-            name: 'Gunung Merapi',
-            province: 'DI Yogyakarta & Jateng',
-            level: 3 as const,
-            level_label: 'Siaga',
-            danger_radius_km: 7,
-          },
-          {
-            slug: 'bromo',
-            name: 'Gunung Bromo',
-            province: 'Jawa Timur',
-            level: 2 as const,
-            level_label: 'Waspada',
-            danger_radius_km: 1.5,
-          },
-          {
-            slug: 'lewotobi-laki-laki',
-            name: 'G. Lewotobi Laki-Laki',
-            province: 'Nusa Tenggara Timur',
-            level: 4 as const,
-            level_label: 'Awas',
-            danger_radius_km: 7,
-          },
-        ];
-
-  const latestQuake = earthquakes[0];
 
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
@@ -462,60 +454,37 @@ export default function LandingWebsitePage() {
         </div>
       </section>
 
-      {/* SECTION 2: LIVE GEOHAZARD STATUS BAND */}
+      {/* SECTION 2: OFFICIAL MINISTRY & AGENCY PARTNER LOGO STRIP */}
       <section
-        id="status-live"
-        aria-label="Status bencana geologi terkini"
+        id="mitra"
+        aria-label="Kementerian dan lembaga mitra data resmi"
         className="border-y border-[var(--border)] bg-[var(--surface)]"
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-            <h2 className="text-sm font-extrabold text-[var(--text)]">
-              Pantauan Resmi MAGMA Indonesia & BMKG Terkini
-            </h2>
-            <Link
-              href="/peta"
-              className="text-xs font-bold text-[var(--brand)] hover:underline inline-flex items-center gap-1"
-            >
-              <span>Lihat Peta Bahaya</span>
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </Link>
-          </div>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+          <h2 className="text-sm sm:text-base font-extrabold text-[var(--text)] text-center mb-7">
+            Sinergi Sumber Data & Ekosistem Kebencanaan Resmi
+          </h2>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-            {featuredVolcanoes.map((v) => (
-              <Link
-                key={v.slug}
-                href={`/gunung/${v.slug}`}
-                className="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--bg)] hover:border-[var(--brand)] transition-colors flex flex-col justify-between gap-2"
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6 sm:gap-8 items-center">
+            {PARTNER_AGENCIES.map((agency) => (
+              <a
+                key={agency.id}
+                href={agency.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={agency.name}
+                className="group flex flex-col items-center justify-center gap-3 py-3 px-2 rounded-2xl hover:bg-[var(--bg)] transition-colors"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-bold text-sm text-[var(--text)] truncate">{v.name}</span>
-                  <StatusBadge level={v.level} label={v.level_label} size="sm" />
-                </div>
-                <p className="text-xs text-[var(--text-muted)] truncate">
-                  {v.province} · Radius {v.danger_radius_km} km
-                </p>
-              </Link>
+                <img
+                  src={agency.logo}
+                  alt={`Logo ${agency.name}`}
+                  className="h-14 sm:h-16 w-auto max-w-[140px] object-contain transition-transform duration-200 group-hover:scale-105"
+                />
+                <span className="text-xs font-bold text-[var(--text-muted)] group-hover:text-[var(--text)] text-center whitespace-nowrap">
+                  {agency.name}
+                </span>
+              </a>
             ))}
-
-            <Link
-              href={latestQuake ? `/gempa/${latestQuake.id}` : '/peta'}
-              className="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--brand-soft)]/50 hover:border-[var(--brand)] transition-colors flex flex-col justify-between gap-2"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-bold text-sm text-[var(--text)] inline-flex items-center gap-1.5">
-                  <Activity className="h-4 w-4 text-[var(--brand)]" aria-hidden="true" />
-                  <span>Gempa M{latestQuake ? latestQuake.magnitude.toFixed(1) : '4.2'}</span>
-                </span>
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[var(--surface)] border border-[var(--border)] text-[var(--text)]">
-                  Terkini
-                </span>
-              </div>
-              <p className="text-xs text-[var(--text-muted)] truncate">
-                {latestQuake ? latestQuake.region : '32 km Barat Daya Lumajang, Jawa Timur'}
-              </p>
-            </Link>
           </div>
         </div>
       </section>

@@ -83,7 +83,7 @@ export default function LoginPage() {
       </aside>
 
       {/* Right Auth Form Column */}
-      <div className="lg:col-span-7 flex flex-col justify-between px-5 py-6 sm:px-10 lg:px-16">
+      <div className="lg:col-span-7 flex flex-col justify-between px-5 py-6 sm:px-10 lg:px-14">
         <div className="flex items-center justify-between">
           <Link
             href="/"
@@ -98,7 +98,7 @@ export default function LoginPage() {
           </Link>
         </div>
 
-        <div className="w-full max-w-md mx-auto my-auto py-8">
+        <div className="w-full max-w-xl mx-auto my-auto py-8">
           <div className="lg:hidden flex items-center gap-2.5 mb-6">
             <Logo size={34} />
             <span className="font-extrabold text-base text-[var(--text)]">SIGAP</span>

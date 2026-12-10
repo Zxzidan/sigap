@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sigap-v5';
+const CACHE_NAME = 'sigap-v6';
 const APP_SHELL = [
   '/',
   '/beranda',
@@ -16,6 +16,11 @@ const APP_SHELL = [
   '/images/sigap-logo.png',
   '/images/hero-semeru.jpg',
   '/images/evacuation-ready.jpg',
+  '/images/partners/esdm.svg',
+  '/images/partners/pvmbg.svg',
+  '/images/partners/bmkg.png',
+  '/images/partners/bnpb.png',
+  '/images/partners/basarnas.png',
 ];
 
 self.addEventListener('install', (event) => {
