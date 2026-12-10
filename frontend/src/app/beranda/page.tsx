@@ -68,7 +68,6 @@ export default function BerandaDashboardPage() {
   const [simulating, setSimulating] = useState(false);
   const [locatingGps, setLocatingGps] = useState(false);
   const [selectedShelter, setSelectedShelter] = useState<EvacuationPoint | null>(null);
-  const [rightTab, setRightTab] = useState<'shelter' | 'gempa'>('shelter');
   const [shareOpen, setShareOpen] = useState(false);
   const [shareText, setShareText] = useState('');
   const [loadingBrief, setLoadingBrief] = useState(false);
@@ -457,169 +456,174 @@ export default function BerandaDashboardPage() {
         </section>
       </div>
 
-      {/* ROW 3: VOLCANO STATUS TABLE (7 COLS) + SHELTERS & EARTHQUAKES PANEL (5 COLS) */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-7 items-start">
-        {/* Table of Monitored Volcanoes */}
-        <section className="xl:col-span-7 tb-card overflow-hidden">
-          <div className="px-6 py-5 border-b border-[var(--border)] flex items-center justify-between gap-3">
-            <div className="space-y-0.5">
-              <h2 className="text-base font-extrabold text-[var(--text)]">
-                Status Gunung Api Nasional
-              </h2>
-              <p className="text-xs text-[var(--text-muted)]">
-                Diurutkan dari jarak terdekat ke lokasi pantauan Anda.
-              </p>
-            </div>
-            <Link href="/peta" className="text-xs font-bold text-[var(--brand)] hover:underline">
-              Lihat di Peta ›
+      {/* ROW 3: FULL-WIDTH VOLCANO STATUS TABLE (ZERO WRAPPING, ZERO TRUNCATION) */}
+      <section className="tb-card overflow-hidden">
+        <div className="px-6 py-5 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-3">
+          <div className="space-y-0.5">
+            <h2 className="text-base font-extrabold text-[var(--text)]">
+              Status Gunung Api Nasional
+            </h2>
+            <p className="text-xs sm:text-sm text-[var(--text-muted)]">
+              Diurutkan dari jarak terdekat ke lokasi pantauan Anda.
+            </p>
+          </div>
+          <Link
+            href="/peta"
+            className="text-xs sm:text-sm font-bold text-[var(--brand)] hover:underline whitespace-nowrap"
+          >
+            Lihat di Peta ›
+          </Link>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr className="border-b border-[var(--border)] text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] bg-[var(--surface-subtle)]/60">
+                <th className="py-3.5 px-6 whitespace-nowrap">Gunung Api</th>
+                <th className="py-3.5 px-5 whitespace-nowrap">Provinsi</th>
+                <th className="py-3.5 px-5 whitespace-nowrap">Status</th>
+                <th className="py-3.5 px-5 whitespace-nowrap">VONA</th>
+                <th className="py-3.5 px-5 whitespace-nowrap text-right">Radius</th>
+                <th className="py-3.5 px-5 whitespace-nowrap text-right">Jarak</th>
+                <th className="py-3.5 px-6 whitespace-nowrap text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[var(--border)]">
+              {volcanoes.map((v) => (
+                <tr key={v.slug} className="hover:bg-[var(--surface-subtle)]/40 transition-colors">
+                  <td className="py-4 px-6 font-bold text-[var(--text)] whitespace-nowrap">
+                    {v.name}
+                  </td>
+                  <td className="py-4 px-5 text-xs sm:text-sm text-[var(--text-muted)] whitespace-nowrap">
+                    {v.province}
+                  </td>
+                  <td className="py-4 px-5 whitespace-nowrap">
+                    <StatusBadge level={v.level} label={v.level_label} size="sm" />
+                  </td>
+                  <td className="py-4 px-5 whitespace-nowrap">
+                    <span className="inline-block text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-[var(--surface-subtle)] border border-[var(--border)] whitespace-nowrap">
+                      {v.vona_code ?? '-'}
+                    </span>
+                  </td>
+                  <td className="py-4 px-5 text-xs sm:text-sm font-semibold tabular-nums whitespace-nowrap text-right">
+                    {v.danger_radius_km} km
+                  </td>
+                  <td className="py-4 px-5 text-xs sm:text-sm font-bold text-[var(--text)] tabular-nums whitespace-nowrap text-right">
+                    {v.distance_km !== undefined ? `${v.distance_km} km` : '-'}
+                  </td>
+                  <td className="py-4 px-6 whitespace-nowrap text-right">
+                    <Link
+                      href={`/gunung/${v.slug}`}
+                      className="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-[var(--brand)] hover:underline whitespace-nowrap"
+                    >
+                      <span>Detail</span>
+                      <span aria-hidden="true">›</span>
+                    </Link>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* ROW 4: POSKO EVAKUASI BPBD & GEMPA BUMI TERKINI SIDE-BY-SIDE */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-7 items-start">
+        {/* Posko Evakuasi Terdekat */}
+        <section className="tb-card overflow-hidden">
+          <div className="px-6 py-4 border-b border-[var(--border)] flex items-center justify-between gap-3">
+            <h2 className="text-base font-extrabold text-[var(--text)]">
+              Posko Evakuasi Terdekat ({evacuationPoints.length})
+            </h2>
+            <Link
+              href="/peta"
+              className="text-xs font-bold text-[var(--brand)] hover:underline whitespace-nowrap"
+            >
+              Semua Posko ›
             </Link>
           </div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-sm">
-              <thead>
-                <tr className="border-b border-[var(--border)] text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] bg-[var(--surface-subtle)]/60">
-                  <th className="py-3.5 px-6">Gunung Api</th>
-                  <th className="py-3.5 px-4">Status</th>
-                  <th className="py-3.5 px-4 hidden sm:table-cell">VONA</th>
-                  <th className="py-3.5 px-4">Radius</th>
-                  <th className="py-3.5 px-4">Jarak</th>
-                  <th className="py-3.5 px-6 text-right">Aksi</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[var(--border)]">
-                {volcanoes.map((v) => (
-                  <tr key={v.slug} className="hover:bg-[var(--surface-subtle)]/40 transition-colors">
-                    <td className="py-4 px-6">
-                      <p className="font-bold text-[var(--text)]">{v.name}</p>
-                      <p className="text-xs text-[var(--text-muted)] mt-0.5">{v.province}</p>
-                    </td>
-                    <td className="py-4 px-4">
-                      <StatusBadge level={v.level} label={v.level_label} size="sm" />
-                    </td>
-                    <td className="py-4 px-4 hidden sm:table-cell">
-                      <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-[var(--surface-subtle)] border border-[var(--border)]">
-                        {v.vona_code ?? '-'}
+          <div className="divide-y divide-[var(--border)]">
+            {nearestShelters.map((shelter) => (
+              <div key={shelter.id} className="px-6 py-5 flex items-start justify-between gap-4">
+                <div className="min-w-0 space-y-1.5">
+                  <p className="font-bold text-sm sm:text-base text-[var(--text)]">
+                    {shelter.name}
+                  </p>
+                  <p className="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed">
+                    {shelter.address}
+                  </p>
+                  <div className="flex flex-wrap gap-2 pt-1 text-xs font-semibold text-[var(--text-muted)]">
+                    <span className="px-2.5 py-1 rounded-lg bg-[var(--surface-subtle)] whitespace-nowrap">
+                      Kapasitas {shelter.capacity} orang
+                    </span>
+                    {shelter.contact_phone && (
+                      <span className="px-2.5 py-1 rounded-lg bg-[var(--surface-subtle)] whitespace-nowrap">
+                        Telp {shelter.contact_phone}
                       </span>
-                    </td>
-                    <td className="py-4 px-4 text-xs sm:text-sm font-semibold">{v.danger_radius_km} km</td>
-                    <td className="py-4 px-4 text-xs sm:text-sm font-bold text-[var(--text)]">
-                      {v.distance_km !== undefined ? `${v.distance_km} km` : '-'}
-                    </td>
-                    <td className="py-4 px-6 text-right">
-                      <Link
-                        href={`/gunung/${v.slug}`}
-                        className="text-xs sm:text-sm font-bold text-[var(--brand)] hover:underline"
-                      >
-                        Detail ›
-                      </Link>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                    )}
+                  </div>
+                </div>
+                <a
+                  href={`https://www.google.com/maps/dir/?api=1&destination=${shelter.lat},${shelter.lng}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="shrink-0 h-10 px-3.5 rounded-xl bg-[var(--brand-soft)] text-[var(--brand)] text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap"
+                >
+                  <Navigation className="h-3.5 w-3.5 shrink-0" />
+                  <span>
+                    {shelter.distance_km !== undefined ? `${shelter.distance_km} km` : 'Rute'}
+                  </span>
+                </a>
+              </div>
+            ))}
           </div>
         </section>
 
-        {/* Tabbed Shelters & Earthquakes Panel */}
-        <section className="xl:col-span-5 tb-card overflow-hidden">
-          <div className="px-6 py-4 border-b border-[var(--border)] flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setRightTab('shelter')}
-                className={`h-9 px-4 rounded-xl text-xs font-bold transition-colors ${
-                  rightTab === 'shelter'
-                    ? 'bg-[var(--brand)] text-white'
-                    : 'bg-[var(--surface-subtle)] text-[var(--text-muted)] hover:text-[var(--text)]'
-                }`}
-              >
-                Posko Evakuasi ({evacuationPoints.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setRightTab('gempa')}
-                className={`h-9 px-4 rounded-xl text-xs font-bold transition-colors ${
-                  rightTab === 'gempa'
-                    ? 'bg-[var(--brand)] text-white'
-                    : 'bg-[var(--surface-subtle)] text-[var(--text-muted)] hover:text-[var(--text)]'
-                }`}
-              >
-                Gempa Terkini ({earthquakes.length})
-              </button>
-            </div>
+        {/* Gempa Bumi Terkini */}
+        <section className="tb-card overflow-hidden">
+          <div className="px-6 py-4 border-b border-[var(--border)] flex items-center justify-between gap-3">
+            <h2 className="text-base font-extrabold text-[var(--text)]">
+              Gempa Bumi Terkini ({earthquakes.length})
+            </h2>
+            <Link
+              href="/peta"
+              className="text-xs font-bold text-[var(--brand)] hover:underline whitespace-nowrap"
+            >
+              Lihat di Peta ›
+            </Link>
           </div>
-
-          {rightTab === 'shelter' ? (
-            <div className="divide-y divide-[var(--border)]">
-              {nearestShelters.map((shelter) => (
-                <div key={shelter.id} className="px-6 py-5 flex items-start justify-between gap-4">
-                  <div className="min-w-0 space-y-1.5">
-                    <p className="font-bold text-sm sm:text-base text-[var(--text)]">
-                      {shelter.name}
-                    </p>
-                    <p className="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed">
-                      {shelter.address}
-                    </p>
-                    <div className="flex flex-wrap gap-2 pt-1 text-xs font-semibold text-[var(--text-muted)]">
-                      <span className="px-2.5 py-1 rounded-lg bg-[var(--surface-subtle)]">
-                        Kapasitas {shelter.capacity} orang
-                      </span>
-                      {shelter.contact_phone && (
-                        <span className="px-2.5 py-1 rounded-lg bg-[var(--surface-subtle)]">
-                          Telp {shelter.contact_phone}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                  <a
-                    href={`https://www.google.com/maps/dir/?api=1&destination=${shelter.lat},${shelter.lng}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="shrink-0 h-10 px-3.5 rounded-xl bg-[var(--brand-soft)] text-[var(--brand)] text-xs font-bold inline-flex items-center gap-1.5"
+          <div className="divide-y divide-[var(--border)]">
+            {earthquakes.map((q) => (
+              <Link
+                key={q.id}
+                href={`/gempa/${q.id}`}
+                className="px-6 py-5 flex items-center justify-between gap-4 hover:bg-[var(--surface-subtle)]/50 transition-colors"
+              >
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <span
+                    className="h-12 w-12 rounded-xl flex items-center justify-center font-extrabold text-sm text-white shrink-0 tabular-nums"
+                    style={{
+                      backgroundColor:
+                        q.magnitude >= 5.0 || q.tsunami_potential ? '#C62828' : '#EF6C00',
+                    }}
                   >
-                    <Navigation className="h-3.5 w-3.5" />
-                    <span>
-                      {shelter.distance_km !== undefined ? `${shelter.distance_km} km` : 'Rute'}
-                    </span>
-                  </a>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="divide-y divide-[var(--border)]">
-              {earthquakes.map((q) => (
-                <Link
-                  key={q.id}
-                  href={`/gempa/${q.id}`}
-                  className="px-6 py-5 flex items-center justify-between gap-4 hover:bg-[var(--surface-subtle)]/50 transition-colors"
-                >
-                  <div className="flex items-center gap-3.5 min-w-0">
-                    <span
-                      className="h-12 w-12 rounded-xl flex items-center justify-center font-extrabold text-sm text-white shrink-0"
-                      style={{
-                        backgroundColor:
-                          q.magnitude >= 5.0 || q.tsunami_potential ? '#C62828' : '#EF6C00',
-                      }}
-                    >
-                      {q.magnitude.toFixed(1)}
-                    </span>
-                    <div className="min-w-0 space-y-0.5">
-                      <p className="font-bold text-sm sm:text-base text-[var(--text)] truncate">
-                        {q.region}
-                      </p>
-                      <p className="text-xs text-[var(--text-muted)]">
-                        Kedalaman {q.depth_km} km · {formatRelativeMinutes(q.time)}
-                      </p>
-                    </div>
-                  </div>
-                  <span className="text-xs font-bold text-[var(--text-muted)] shrink-0">
-                    {q.distance_km !== undefined ? `${q.distance_km} km` : 'Detail ›'}
+                    {q.magnitude.toFixed(1)}
                   </span>
-                </Link>
-              ))}
-            </div>
-          )}
+                  <div className="min-w-0 space-y-0.5">
+                    <p className="font-bold text-sm sm:text-base text-[var(--text)] truncate">
+                      {q.region}
+                    </p>
+                    <p className="text-xs text-[var(--text-muted)] whitespace-nowrap">
+                      Kedalaman {q.depth_km} km · {formatRelativeMinutes(q.time)}
+                    </p>
+                  </div>
+                </div>
+                <span className="text-xs sm:text-sm font-bold text-[var(--text-muted)] whitespace-nowrap tabular-nums shrink-0">
+                  {q.distance_km !== undefined ? `${q.distance_km} km` : 'Detail ›'}
+                </span>
+              </Link>
+            ))}
+          </div>
         </section>
       </div>
 
