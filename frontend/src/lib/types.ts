@@ -6,6 +6,8 @@ export interface AuthUser {
   name: string;
   email: string;
   role: 'warga' | 'relawan';
+  phone?: string | null;
+  region?: string | null;
   created_at?: string | null;
 }
 

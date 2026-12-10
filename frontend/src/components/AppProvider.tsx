@@ -10,6 +10,8 @@ import {
   registerAccount,
   resetSimulation as apiResetSimulation,
   simulateVolcanoLevel as apiSimulateVolcanoLevel,
+  updateAccountPassword,
+  updateAccountProfile,
 } from '@/lib/api';
 import {
   clearAllLocalData,
@@ -67,6 +69,18 @@ interface AppContextValue {
     password_confirmation: string;
   }) => Promise<AuthUser>;
   logout: () => Promise<void>;
+  updateAccount: (payload: {
+    name: string;
+    email: string;
+    role: 'warga' | 'relawan';
+    phone?: string;
+    region?: string;
+  }) => Promise<AuthUser>;
+  changePassword: (payload: {
+    current_password: string;
+    password: string;
+    password_confirmation: string;
+  }) => Promise<void>;
   updateProfile: (updater: (prev: UserProfile) => UserProfile) => Promise<void>;
   refreshData: () => Promise<void>;
   triggerSimulation: (volcanoSlug: string, level: 1 | 2 | 3 | 4) => Promise<void>;
@@ -380,6 +394,49 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     });
   }, [authToken, showToast]);
 
+  const updateAccount = useCallback(
+    async (payload: {
+      name: string;
+      email: string;
+      role: 'warga' | 'relawan';
+      phone?: string;
+      region?: string;
+    }): Promise<AuthUser> => {
+      if (!authToken) {
+        throw new Error('Silakan masuk terlebih dahulu untuk mengubah profil akun.');
+      }
+      const res = await updateAccountProfile(authToken, payload);
+      setUser(res.user);
+      if (typeof window !== 'undefined') {
+        window.localStorage.setItem(AUTH_USER_KEY, JSON.stringify(res.user));
+      }
+      showToast({
+        title: 'Profil akun berhasil diperbarui',
+        tone: 'success',
+      });
+      return res.user;
+    },
+    [authToken, showToast]
+  );
+
+  const changePassword = useCallback(
+    async (payload: {
+      current_password: string;
+      password: string;
+      password_confirmation: string;
+    }): Promise<void> => {
+      if (!authToken) {
+        throw new Error('Silakan masuk terlebih dahulu untuk mengubah kata sandi.');
+      }
+      await updateAccountPassword(authToken, payload);
+      showToast({
+        title: 'Kata sandi berhasil diperbarui',
+        tone: 'success',
+      });
+    },
+    [authToken, showToast]
+  );
+
   const wipeAllData = useCallback(async () => {
     if (authToken) {
       await logoutAccount(authToken).catch(() => {});
@@ -423,6 +480,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         login,
         register,
         logout,
+        updateAccount,
+        changePassword,
         updateProfile,
         refreshData,
         triggerSimulation,

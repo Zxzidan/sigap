@@ -16,6 +16,7 @@ import {
   Menu,
   Settings,
   User,
+  UserCog,
   X,
 } from 'lucide-react';
 import { Logo } from './Logo';
@@ -113,6 +114,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       badge: null,
     },
     {
+      href: '/profil',
+      label: 'Edit Profil',
+      Icon: UserCog,
+      badge: null,
+    },
+    {
       href: '/pengaturan',
       label: 'Pengaturan',
       Icon: Settings,
@@ -207,6 +214,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       >
                         <LayoutDashboard className="w-4 h-4 text-[var(--brand)]" />
                         <span>Dashboard</span>
+                      </Link>
+                    </li>
+                    <li>
+                      <Link
+                        href="/profil"
+                        role="menuitem"
+                        className="flex items-center gap-2 w-full px-3 py-2 rounded-lg text-[var(--text)] hover:bg-[var(--surface-subtle)]"
+                      >
+                        <UserCog className="w-4 h-4 text-[var(--brand)]" />
+                        <span>Edit Profil</span>
                       </Link>
                     </li>
                     <li>

@@ -216,3 +216,35 @@ export async function logoutAccount(token: string): Promise<{ message: string }>
     headers: { Authorization: `Bearer ${token}` },
   });
 }
+
+export async function updateAccountProfile(
+  token: string,
+  payload: {
+    name: string;
+    email: string;
+    role: 'warga' | 'relawan';
+    phone?: string;
+    region?: string;
+  }
+): Promise<{ user: AuthUser; message: string }> {
+  return fetchJson('/auth/profile', {
+    method: 'PUT',
+    headers: { Authorization: `Bearer ${token}` },
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function updateAccountPassword(
+  token: string,
+  payload: {
+    current_password: string;
+    password: string;
+    password_confirmation: string;
+  }
+): Promise<{ message: string }> {
+  return fetchJson('/auth/password', {
+    method: 'PUT',
+    headers: { Authorization: `Bearer ${token}` },
+    body: JSON.stringify(payload),
+  });
+}
