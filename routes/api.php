@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\CommunityController;
 use App\Http\Controllers\Api\EarthquakeController;
 use App\Http\Controllers\Api\EvacuationPointController;
 use App\Http\Controllers\Api\HazardController;
+use App\Http\Controllers\Api\MagmaPrivateController;
 use App\Http\Controllers\Api\MagmaPublicController;
 use App\Http\Controllers\Api\PushSubscriptionController;
 use App\Http\Controllers\Api\SimulationController;
@@ -34,6 +35,12 @@ Route::middleware('throttle:120,1')->group(function (): void {
         Route::get('/cap/vona/volcano/{smithsonianId}', [MagmaPublicController::class, 'latestVonaByVolcano'])->name('api.magma.public.vona-volcano');
         Route::get('/cap/{type}/{identifier}', [MagmaPublicController::class, 'capDetail'])->name('api.magma.public.cap-detail');
         Route::get('/map-layers', [MagmaPublicController::class, 'mapLayers'])->name('api.magma.public.map-layers');
+    });
+
+    Route::prefix('magma/v2')->group(function (): void {
+        Route::get('/dashboard', [MagmaPrivateController::class, 'dashboard'])->name('api.magma.v2.dashboard');
+        Route::get('/ground-movements', [MagmaPrivateController::class, 'groundMovements'])->name('api.magma.v2.ground-movements');
+        Route::get('/press-releases', [MagmaPrivateController::class, 'pressReleases'])->name('api.magma.v2.press-releases');
     });
 
     Route::post('/action-card', [ActionCardController::class, 'store'])->name('api.action-card.store');
