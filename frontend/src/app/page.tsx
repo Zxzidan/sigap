@@ -22,8 +22,8 @@ import {
 } from 'lucide-react';
 import { Logo } from '@/components/Logo';
 import { StatusBadge } from '@/components/StatusBadge';
+import { HeroVideoBackground } from '@/components/HeroVideoBackground';
 import { useApp } from '@/components/AppProvider';
-import { formatWibTime } from '@/lib/geo';
 
 type OverviewKey = 'beranda' | 'peta' | 'rencana' | 'kanal';
 
@@ -186,12 +186,11 @@ const PARTNER_AGENCIES = [
 ];
 
 export default function LandingWebsitePage() {
-  const { user, logout, volcanoes, lastUpdatedAt } = useApp();
+  const { user, logout } = useApp();
   const [overviewTab, setOverviewTab] = useState<OverviewKey>('beranda');
   const [persona, setPersona] = useState<PersonaKey>('keluarga');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const semeru = volcanoes.find((v) => v.slug === 'semeru') ?? volcanoes[0];
   const activeOverview = APP_OVERVIEW_MODULES[overviewTab];
   const ActiveOverviewIcon = activeOverview.Icon;
   const activePersona = PERSONA_CARDS[persona];
@@ -371,9 +370,10 @@ export default function LandingWebsitePage() {
         )}
       </header>
 
-      {/* SECTION 1: ASYMMETRIC SPLIT HERO (Max 4 text elements, fits desktop viewport) */}
-      <section className="pt-12 pb-14 lg:pt-16 lg:pb-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+      {/* SECTION 1: HERO WITH AMBIENT VIDEO BACKGROUND */}
+      <section className="relative w-full overflow-hidden min-h-[480px] sm:min-h-[560px] lg:aspect-video lg:min-h-[600px] lg:max-h-[calc(100vh-72px)] flex items-center py-14 sm:py-16 lg:py-20">
+        <HeroVideoBackground />
+        <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           <div className="lg:col-span-6 space-y-6">
             <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--brand)]">
               SIGAP · Sistem Informasi Geohazard & Aksi Personal
@@ -405,37 +405,6 @@ export default function LandingWebsitePage() {
               </Link>
             </div>
           </div>
-
-          <div className="lg:col-span-6">
-            <div className="relative rounded-2xl overflow-hidden border border-[var(--border)] bg-[var(--surface)] shadow-md">
-              <img
-                src="/images/hero-semeru.jpg"
-                alt="Pemandangan pagi Gunung Semeru di atas perbukitan hijau Lumajang, Jawa Timur"
-                className="w-full aspect-[16/10] object-cover block"
-              />
-              <div className="p-4 sm:p-5 bg-[var(--surface)] border-t border-[var(--border)]">
-                <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-                  <div className="flex items-center gap-2">
-                    <StatusBadge
-                      level={semeru?.level ?? 2}
-                      label={semeru?.level_label ?? 'Waspada'}
-                      size="sm"
-                    />
-                    <span className="text-sm font-bold text-[var(--text)]">
-                      {semeru?.name ?? 'Gunung Semeru'} · Radius {semeru?.danger_radius_km ?? 8} km
-                    </span>
-                  </div>
-                  <span className="text-xs font-medium text-[var(--text-muted)]">
-                    MAGMA · {formatWibTime(semeru?.fetched_at ?? lastUpdatedAt)}
-                  </span>
-                </div>
-                <p className="text-sm text-[var(--text)] font-semibold">
-                  Tetap waspada, hindari sektor aliran sungai berhulu puncak dan periksa tas siaga
-                  keluarga Anda.
-                </p>
-              </div>
-            </div>
-          </div>
         </div>
       </section>
 
@@ -443,7 +412,7 @@ export default function LandingWebsitePage() {
       <section
         id="mitra"
         aria-label="Kementerian dan lembaga mitra data resmi"
-        className="border-y border-[var(--border)] bg-[var(--surface)]"
+        className="border-b border-[var(--border)] bg-[var(--surface)]"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
           <h2 className="text-sm sm:text-base font-extrabold text-[var(--text)] text-center mb-7">
