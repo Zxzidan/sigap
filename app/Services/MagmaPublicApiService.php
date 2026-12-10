@@ -1160,6 +1160,24 @@ class MagmaPublicApiService
         }
 
         $cleaned = trim(preg_replace('/\s+/', ' ', $value) ?? '');
+        if ($cleaned === '') {
+            return null;
+        }
+
+        // Clean duplicated words occasionally present in PVMBG GIS attributes
+        $cleaned = preg_replace('/\b(sering terjadi)\s+\1\b/i', '$1', $cleaned) ?? $cleaned;
+
+        // PVMBG Shapefile DBF columns truncate at 254 chars with a trailing '*'
+        if (str_ends_with($cleaned, '*')) {
+            $withoutStar = rtrim(substr($cleaned, 0, -1));
+            $lastPeriod = strrpos($withoutStar, '.');
+            if ($lastPeriod !== false && $lastPeriod >= 20) {
+                $cleaned = trim(substr($withoutStar, 0, $lastPeriod + 1));
+            } else {
+                $cleaned = preg_replace('/\s+\S*$/', '', $withoutStar) ?? $withoutStar;
+                $cleaned = rtrim($cleaned, ',;: ').'.';
+            }
+        }
 
         return $cleaned !== '' ? $cleaned : null;
     }

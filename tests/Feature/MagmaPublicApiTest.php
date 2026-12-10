@@ -47,7 +47,7 @@ class MagmaPublicApiTest extends TestCase
                     ],
                     'ground_movement' => [
                         'unsur' => 'Menengah',
-                        'keterangan' => 'Daerah kerentanan menengah untuk gerakan tanah.',
+                        'keterangan' => 'Daerah kerentanan menengah untuk gerakan tanah. Gerakan tanah la*',
                         'wilayah' => 'Jawa Timur',
                         'zona' => '003',
                     ],
@@ -72,6 +72,7 @@ class MagmaPublicApiTest extends TestCase
             ->assertJsonPath('data.hazards.volcano.krb_label', 'KRB III (Sangat Rawan)')
             ->assertJsonPath('data.hazards.volcano_advisory.is_provisional', true)
             ->assertJsonPath('data.hazards.ground_movement.level', 'Menengah')
+            ->assertJsonPath('data.hazards.ground_movement.description', 'Daerah kerentanan menengah untuk gerakan tanah.')
             ->assertJsonPath('data.hazards.earthquake.class', 'Kawasan Rawan Bencana Gempabumi Menengah')
             ->assertJsonPath('data.hazards.tsunami', null)
             ->assertJsonPath('data.risk_summary.active_zones_count', 3)
