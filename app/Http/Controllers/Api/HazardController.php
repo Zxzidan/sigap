@@ -12,6 +12,7 @@ use App\Models\Earthquake;
 use App\Models\EvacuationPoint;
 use App\Models\Volcano;
 use App\Services\GeoService;
+use App\Services\MagmaPrivateApiService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -20,6 +21,7 @@ class HazardController extends Controller
 {
     public function __construct(
         public GeoService $geoService,
+        public MagmaPrivateApiService $privateApiService,
     ) {}
 
     public function index(Request $request): JsonResponse
@@ -51,19 +53,13 @@ class HazardController extends Controller
             $volcanoes = $volcanoes->sortByDesc(fn (Volcano $v): int => $v->level->value)->values();
         }
 
-        $earthquakes = Earthquake::orderByDesc('occurred_at')->limit(15)->get()->map(function (Earthquake $quake) use ($lat, $lng): Earthquake {
+        $earthquakes = Earthquake::orderByDesc('occurred_at')->limit(12)->get()->map(function (Earthquake $quake) use ($lat, $lng): Earthquake {
             if ($lat !== null && $lng !== null) {
                 $quake->setAttribute('distance_km', $this->geoService->distanceKm($lat, $lng, $quake->lat, $quake->lng));
             }
 
             return $quake;
-        });
-
-        if ($lat !== null && $lng !== null) {
-            $earthquakes = $earthquakes
-                ->filter(fn (Earthquake $q): bool => (float) $q->getAttribute('distance_km') <= max($radius, 300.0))
-                ->values();
-        }
+        })->values();
 
         $evacPoints = EvacuationPoint::with('volcano')->get()->map(function (EvacuationPoint $point) use ($lat, $lng): EvacuationPoint {
             if ($lat !== null && $lng !== null) {
@@ -86,8 +82,11 @@ class HazardController extends Controller
             'evacuation_points' => EvacuationPointResource::collection($evacPoints),
             'meta' => [
                 'is_simulation_active' => $isSimulationActive,
+                'private_api_active' => $this->privateApiService->isConfigured(),
                 'fetched_at' => $latestFetch ? Carbon::parse((string) $latestFetch)->toIso8601String() : now()->toIso8601String(),
-                'source' => 'MAGMA Indonesia · PVMBG',
+                'source' => $this->privateApiService->isConfigured()
+                    ? 'MAGMA API v2 · PVMBG'
+                    : 'MAGMA Indonesia · PVMBG',
             ],
         ]);
     }
