@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -185,11 +185,60 @@ const PARTNER_AGENCIES = [
   },
 ];
 
+const SIGAP_PILLAR_CARDS = [
+  {
+    code: 'SI · SISTEM INFORMASI',
+    title: 'Berbasis Sumber Resmi',
+    description:
+      'Terhubung dengan data gunung api, VONA, gempa bumi, dan potensi tsunami resmi dari MAGMA PVMBG Kementerian ESDM.',
+  },
+  {
+    code: 'G · GEOHAZARD',
+    title: 'Tetap Hidup Tanpa Sinyal',
+    description:
+      'Dirancang offline-first agar rencana evakuasi, checklist, dan panduan terakhir tetap terbuka saat jaringan terputus.',
+  },
+  {
+    code: 'AP · AKSI PERSONAL',
+    title: 'Inklusif untuk Keluarga',
+    description:
+      'Bukan sekadar peta data, melainkan langkah konkret yang mempertimbangkan lansia, anak, disabilitas, dan relawan warga.',
+  },
+] as const;
+
 export default function LandingWebsitePage() {
   const { user, logout } = useApp();
   const [overviewTab, setOverviewTab] = useState<OverviewKey>('beranda');
   const [persona, setPersona] = useState<PersonaKey>('keluarga');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [pillarsVisible, setPillarsVisible] = useState(false);
+  const pillarGridRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setPillarsVisible(true);
+      return;
+    }
+
+    const target = pillarGridRef.current;
+    if (!target || typeof IntersectionObserver === 'undefined') {
+      setPillarsVisible(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setPillarsVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.15 },
+    );
+
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, []);
 
   const activeOverview = APP_OVERVIEW_MODULES[overviewTab];
   const ActiveOverviewIcon = activeOverview.Icon;
@@ -466,31 +515,22 @@ export default function LandingWebsitePage() {
             </p>
           </div>
 
-          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="p-5 rounded-2xl bg-[var(--surface)] shadow-md space-y-2">
-              <p className="text-xs font-mono font-bold text-[var(--brand)]">SI · SISTEM INFORMASI</p>
-              <h3 className="font-extrabold text-base text-[var(--text)]">Berbasis Sumber Resmi</h3>
-              <p className="text-sm text-[var(--text-muted)] leading-relaxed">
-                Terhubung dengan data gunung api, VONA, gempa bumi, dan potensi tsunami resmi dari
-                MAGMA PVMBG Kementerian ESDM.
-              </p>
-            </div>
-            <div className="p-5 rounded-2xl bg-[var(--surface)] shadow-md space-y-2">
-              <p className="text-xs font-mono font-bold text-[var(--brand)]">G · GEOHAZARD</p>
-              <h3 className="font-extrabold text-base text-[var(--text)]">Tetap Hidup Tanpa Sinyal</h3>
-              <p className="text-sm text-[var(--text-muted)] leading-relaxed">
-                Dirancang offline-first agar rencana evakuasi, checklist, dan panduan terakhir tetap
-                terbuka saat jaringan terputus.
-              </p>
-            </div>
-            <div className="p-5 rounded-2xl bg-[var(--surface)] shadow-md space-y-2">
-              <p className="text-xs font-mono font-bold text-[var(--brand)]">AP · AKSI PERSONAL</p>
-              <h3 className="font-extrabold text-base text-[var(--text)]">Inklusif untuk Keluarga</h3>
-              <p className="text-sm text-[var(--text-muted)] leading-relaxed">
-                Bukan sekadar peta data, melainkan langkah konkret yang mempertimbangkan lansia,
-                anak, disabilitas, dan relawan warga.
-              </p>
-            </div>
+          <div ref={pillarGridRef} className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {SIGAP_PILLAR_CARDS.map((card, index) => (
+              <div
+                key={card.code}
+                style={{ transitionDelay: pillarsVisible ? `${index * 140}ms` : '0ms' }}
+                className={`p-5 rounded-2xl bg-[var(--surface)] shadow-md space-y-2 transition-all duration-700 ease-out ${
+                  pillarsVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
+                }`}
+              >
+                <p className="text-xs font-mono font-bold text-[var(--brand)]">{card.code}</p>
+                <h3 className="font-extrabold text-base text-[var(--text)]">{card.title}</h3>
+                <p className="text-sm text-[var(--text-muted)] leading-relaxed">
+                  {card.description}
+                </p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
