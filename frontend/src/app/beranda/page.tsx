@@ -308,7 +308,7 @@ export default function BerandaDashboardPage() {
               type="button"
               onClick={handleCommunityBrief}
               disabled={loadingBrief}
-              className="h-10 px-4 rounded-[8px] border border-[#C3D3E2] dark:border-[var(--border)] bg-[var(--surface)] text-[#0F3659] dark:text-[var(--text)] text-xs sm:text-sm font-medium inline-flex items-center gap-2 hover:border-[var(--brand)] transition-colors whitespace-nowrap shrink-0"
+              className="h-10 px-4 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] text-[var(--brand)] text-xs sm:text-sm font-semibold inline-flex items-center gap-2 hover:border-[var(--brand)] hover:bg-[var(--brand-soft)]/50 transition-colors whitespace-nowrap shrink-0"
             >
               <Share2 className="h-4 w-4" />
               <span>{loadingBrief ? 'Menyiapkan...' : 'Siaran WA'}</span>
@@ -316,24 +316,24 @@ export default function BerandaDashboardPage() {
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-            {/* Tile 1: Zona KRB -> /zona-aksi */}
+            {/* Tile 1: Zona KRB (PVMBG Crimson Soft) -> /zona-aksi */}
             <Link
               href="/zona-aksi"
-              className="rounded-[16px] bg-[#FFE2E5] dark:bg-rose-950/45 p-4 flex flex-col justify-between gap-3 min-h-[164px] hover:ring-2 hover:ring-[#FA5A7D]/50 transition-all"
+              className="rounded-[16px] bg-[#FDF2F2] dark:bg-rose-950/45 border border-[#F5D0D0] dark:border-rose-900/60 p-4 flex flex-col justify-between gap-3 min-h-[164px] hover:border-[#C62828]/50 transition-all"
             >
-              <span className="h-10 w-10 rounded-full bg-[#FA5A7D] text-white flex items-center justify-center shrink-0">
+              <span className="h-10 w-10 rounded-full bg-[#C62828] text-white flex items-center justify-center shrink-0">
                 <Compass className="h-5 w-5" />
               </span>
               <div className="space-y-0.5">
-                <p className="text-[22px] font-semibold text-[#151D48] dark:text-white leading-tight tabular-nums">
+                <p className="text-[22px] font-semibold text-[#14202B] dark:text-white leading-tight tabular-nums">
                   {locationAwareness?.available
                     ? `${locationAwareness.risk_summary.active_zones_count}/4`
                     : '-'}
                 </p>
-                <p className="text-[13px] font-medium text-[#425166] dark:text-slate-200 leading-snug">
+                <p className="text-[13px] font-medium text-[#3B4D5E] dark:text-slate-200 leading-snug">
                   Zona KRB
                 </p>
-                <p className="text-[11px] font-medium text-[#4079ED] dark:text-sky-300 capitalize">
+                <p className="text-[11px] font-semibold text-[#C62828] dark:text-rose-300 capitalize">
                   {locationAwareness?.available
                     ? `Risiko ${locationAwareness.risk_summary.highest_risk.replace('_', ' ')}`
                     : 'Geospatial API'}
@@ -341,22 +341,22 @@ export default function BerandaDashboardPage() {
               </div>
             </Link>
 
-            {/* Tile 2: Alert CAP -> /peringatan */}
+            {/* Tile 2: Alert CAP (PVMBG Siaga Amber Soft) -> /peringatan */}
             <Link
               href="/peringatan"
-              className="rounded-[16px] bg-[#FFF4DE] dark:bg-amber-950/45 p-4 flex flex-col justify-between gap-3 min-h-[164px] hover:ring-2 hover:ring-[#FF947A]/50 transition-all"
+              className="rounded-[16px] bg-[#FFF5EB] dark:bg-amber-950/45 border border-[#F7D9B9] dark:border-amber-900/60 p-4 flex flex-col justify-between gap-3 min-h-[164px] hover:border-[#EF6C00]/50 transition-all"
             >
-              <span className="h-10 w-10 rounded-full bg-[#FF947A] text-white flex items-center justify-center shrink-0">
+              <span className="h-10 w-10 rounded-full bg-[#EF6C00] text-white flex items-center justify-center shrink-0">
                 <Radio className="h-5 w-5" />
               </span>
               <div className="space-y-0.5">
-                <p className="text-[22px] font-semibold text-[#151D48] dark:text-white leading-tight tabular-nums">
+                <p className="text-[22px] font-semibold text-[#14202B] dark:text-white leading-tight tabular-nums">
                   {capFeed?.available ? capFeed.analytics.totals.total_entries : '-'}
                 </p>
-                <p className="text-[13px] font-medium text-[#425166] dark:text-slate-200 leading-snug">
+                <p className="text-[13px] font-medium text-[#3B4D5E] dark:text-slate-200 leading-snug">
                   Alert CAP
                 </p>
-                <p className="text-[11px] font-medium text-[#4079ED] dark:text-sky-300 tabular-nums">
+                <p className="text-[11px] font-semibold text-[#C45500] dark:text-amber-300 tabular-nums">
                   {capFeed?.available
                     ? `${capFeed.analytics.totals.ven_count} VEN · ${capFeed.analytics.totals.vona_count} VONA`
                     : 'Feed CAP Live'}
@@ -364,24 +364,24 @@ export default function BerandaDashboardPage() {
               </div>
             </Link>
 
-            {/* Tile 3: Kolom Abu -> /peringatan */}
+            {/* Tile 3: Kolom Abu (SIGAP Brand Teal Soft) -> /peringatan */}
             <Link
               href="/peringatan"
-              className="rounded-[16px] bg-[#DCFCE7] dark:bg-emerald-950/45 p-4 flex flex-col justify-between gap-3 min-h-[164px] hover:ring-2 hover:ring-[#3CD856]/50 transition-all"
+              className="rounded-[16px] bg-[#E6F3F2] dark:bg-teal-950/45 border border-[#BFE0DD] dark:border-teal-900/60 p-4 flex flex-col justify-between gap-3 min-h-[164px] hover:border-[#1F5F5B]/50 transition-all"
             >
-              <span className="h-10 w-10 rounded-full bg-[#3CD856] text-white flex items-center justify-center shrink-0">
+              <span className="h-10 w-10 rounded-full bg-[#1F5F5B] text-white flex items-center justify-center shrink-0">
                 <CloudFog className="h-5 w-5" />
               </span>
               <div className="space-y-0.5">
-                <p className="text-[22px] font-semibold text-[#151D48] dark:text-white leading-tight tabular-nums">
+                <p className="text-[22px] font-semibold text-[#14202B] dark:text-white leading-tight tabular-nums">
                   {peakAshSummary.maxHeight > 0
                     ? `${peakAshSummary.maxHeight.toLocaleString('id-ID')} m`
                     : '-'}
                 </p>
-                <p className="text-[13px] font-medium text-[#425166] dark:text-slate-200 leading-snug">
+                <p className="text-[13px] font-medium text-[#3B4D5E] dark:text-slate-200 leading-snug">
                   Kolom Abu
                 </p>
-                <p className="text-[11px] font-medium text-[#4079ED] dark:text-sky-300">
+                <p className="text-[11px] font-semibold text-[#1F5F5B] dark:text-teal-300">
                   {peakAshSummary.highestCode
                     ? `VONA ${peakAshSummary.highestCode}`
                     : 'Observasi CAP'}
@@ -389,22 +389,22 @@ export default function BerandaDashboardPage() {
               </div>
             </Link>
 
-            {/* Tile 4: Tas Siaga -> /rencana */}
+            {/* Tile 4: Tas Siaga (PVMBG Normal Forest Green Soft) -> /rencana */}
             <Link
               href="/rencana"
-              className="rounded-[16px] bg-[#F3E8FF] dark:bg-purple-950/45 p-4 flex flex-col justify-between gap-3 min-h-[164px] hover:ring-2 hover:ring-[#BF83FF]/60 transition-all"
+              className="rounded-[16px] bg-[#EDF7EE] dark:bg-emerald-950/45 border border-[#C6E4C9] dark:border-emerald-900/60 p-4 flex flex-col justify-between gap-3 min-h-[164px] hover:border-[#2E7D32]/50 transition-all"
             >
-              <span className="h-10 w-10 rounded-full bg-[#BF83FF] text-white flex items-center justify-center shrink-0">
+              <span className="h-10 w-10 rounded-full bg-[#2E7D32] text-white flex items-center justify-center shrink-0">
                 <ClipboardCheck className="h-5 w-5" />
               </span>
               <div className="space-y-0.5">
-                <p className="text-[22px] font-semibold text-[#151D48] dark:text-white leading-tight tabular-nums">
+                <p className="text-[22px] font-semibold text-[#14202B] dark:text-white leading-tight tabular-nums">
                   {readinessPct}%
                 </p>
-                <p className="text-[13px] font-medium text-[#425166] dark:text-slate-200 leading-snug">
+                <p className="text-[13px] font-medium text-[#3B4D5E] dark:text-slate-200 leading-snug">
                   Tas Siaga
                 </p>
-                <p className="text-[11px] font-medium text-[#4079ED] dark:text-sky-300 tabular-nums">
+                <p className="text-[11px] font-semibold text-[#2E7D32] dark:text-emerald-300 tabular-nums">
                   {checkedCount}/{checklistTotal} item siap
                 </p>
               </div>

@@ -111,7 +111,7 @@ export function EruptionTelemetryLineCard({
           </p>
         </div>
         {highlighted && (
-          <span className="whitespace-nowrap shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-[8px] bg-[#FFE2E5] dark:bg-rose-950/60 text-[#C62828] dark:text-rose-200 tabular-nums">
+          <span className="whitespace-nowrap shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-[8px] bg-[#FDF2F2] dark:bg-rose-950/60 border border-[#F5D0D0] dark:border-rose-900 text-[#C62828] dark:text-rose-200 tabular-nums">
             G. {highlighted.volcano_name} · {highlighted.amplitude_mm ?? 0} mm
           </span>
         )}
@@ -157,7 +157,7 @@ export function EruptionTelemetryLineCard({
                 x2={ampPts[highlightIdx].x}
                 y1={padT}
                 y2={padT + plotH}
-                stroke="#EF4444"
+                stroke="#C62828"
                 strokeWidth="1"
                 strokeDasharray="3 3"
                 opacity="0.55"
@@ -167,21 +167,21 @@ export function EruptionTelemetryLineCard({
             <path
               d={smoothSvgPath(ashPts)}
               fill="none"
-              stroke="#A700FF"
+              stroke="#EF6C00"
               strokeWidth="2.6"
               strokeLinecap="round"
             />
             <path
               d={smoothSvgPath(durPts)}
               fill="none"
-              stroke="#3CD856"
+              stroke="#1F5F5B"
               strokeWidth="2.6"
               strokeLinecap="round"
             />
             <path
               d={smoothSvgPath(ampPts)}
               fill="none"
-              stroke="#EF4444"
+              stroke="#C62828"
               strokeWidth="2.6"
               strokeLinecap="round"
             />
@@ -203,7 +203,7 @@ export function EruptionTelemetryLineCard({
                     cx={ampPts[i].x}
                     cy={ampPts[i].y}
                     r="5"
-                    fill="#EF4444"
+                    fill="#C62828"
                     stroke="var(--surface)"
                     strokeWidth="2.5"
                   />
@@ -230,15 +230,15 @@ export function EruptionTelemetryLineCard({
 
       <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-xs text-[var(--text-muted)]">
         <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-          <span className="h-2.5 w-2.5 rounded-[3px] bg-[#A700FF]" />
+          <span className="h-2.5 w-2.5 rounded-[3px] bg-[#EF6C00]" />
           <span>Kolom Abu</span>
         </span>
         <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-          <span className="h-2.5 w-2.5 rounded-[3px] bg-[#EF4444]" />
+          <span className="h-2.5 w-2.5 rounded-[3px] bg-[#C62828]" />
           <span>Amplitudo</span>
         </span>
         <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-          <span className="h-2.5 w-2.5 rounded-[3px] bg-[#3CD856]" />
+          <span className="h-2.5 w-2.5 rounded-[3px] bg-[#1F5F5B]" />
           <span>Durasi</span>
         </span>
       </div>
@@ -326,11 +326,11 @@ export function VenVonaBarChartCard({
                   >
                     <div className="flex items-end gap-1.5 h-[146px]">
                       <div
-                        className="w-3.5 rounded-t-[4px] bg-[#0095FF] transition-opacity group-hover:opacity-85"
+                        className="w-3.5 rounded-t-[4px] bg-[#1F5F5B] transition-opacity group-hover:opacity-85"
                         style={{ height: `${venH}px` }}
                       />
                       <div
-                        className="w-3.5 rounded-t-[4px] bg-[#00E096] transition-opacity group-hover:opacity-85"
+                        className="w-3.5 rounded-t-[4px] bg-[#EF6C00] transition-opacity group-hover:opacity-85"
                         style={{ height: `${vonaH}px` }}
                       />
                     </div>
@@ -347,11 +347,11 @@ export function VenVonaBarChartCard({
 
       <div className="flex items-center justify-center gap-6 text-xs text-[var(--text-muted)]">
         <span className="inline-flex items-center gap-2 whitespace-nowrap">
-          <span className="h-2.5 w-2.5 rounded-full bg-[#0095FF]" />
+          <span className="h-2.5 w-2.5 rounded-full bg-[#1F5F5B]" />
           <span>Letusan (VEN)</span>
         </span>
         <span className="inline-flex items-center gap-2 whitespace-nowrap">
-          <span className="h-2.5 w-2.5 rounded-full bg-[#00E096]" />
+          <span className="h-2.5 w-2.5 rounded-full bg-[#EF6C00]" />
           <span>Abu (VONA)</span>
         </span>
       </div>
@@ -436,29 +436,29 @@ export function LocationRiskAreaCard({
         >
           <defs>
             <linearGradient id="krbCurrentGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#00E096" stopOpacity="0.32" />
-              <stop offset="100%" stopColor="#00E096" stopOpacity="0.01" />
+              <stop offset="0%" stopColor="#1F5F5B" stopOpacity="0.28" />
+              <stop offset="100%" stopColor="#1F5F5B" stopOpacity="0.02" />
             </linearGradient>
             <linearGradient id="krbBaseGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#0095FF" stopOpacity="0.25" />
-              <stop offset="100%" stopColor="#0095FF" stopOpacity="0.01" />
+              <stop offset="0%" stopColor="#5FA8A3" stopOpacity="0.2" />
+              <stop offset="100%" stopColor="#5FA8A3" stopOpacity="0.01" />
             </linearGradient>
           </defs>
 
           <path d={baseArea} fill="url(#krbBaseGrad)" />
-          <path d={baseLine} fill="none" stroke="#0095FF" strokeWidth="2.2" />
+          <path d={baseLine} fill="none" stroke="#5FA8A3" strokeWidth="2.2" />
 
           <path d={currentArea} fill="url(#krbCurrentGrad)" />
-          <path d={currentLine} fill="none" stroke="#00E096" strokeWidth="2.5" />
+          <path d={currentLine} fill="none" stroke="#1F5F5B" strokeWidth="2.5" />
 
           {scores.map((s, i) => (
             <g key={s.label}>
-              <circle cx={basePts[i].x} cy={basePts[i].y} r="3.2" fill="#0095FF" />
+              <circle cx={basePts[i].x} cy={basePts[i].y} r="3.2" fill="#5FA8A3" />
               <circle
                 cx={currentPts[i].x}
                 cy={currentPts[i].y}
                 r="4"
-                fill="#00E096"
+                fill="#1F5F5B"
                 stroke="var(--surface)"
                 strokeWidth="1.5"
               />
@@ -480,7 +480,7 @@ export function LocationRiskAreaCard({
       <div className="pt-3 border-t border-[var(--border)] grid grid-cols-2 divide-x divide-[var(--border)] text-center">
         <div className="px-2">
           <p className="inline-flex items-center gap-1.5 text-[11px] text-[var(--text-muted)] whitespace-nowrap">
-            <span className="h-2 w-2 rounded-full bg-[#0095FF]" />
+            <span className="h-2 w-2 rounded-full bg-[#1F5F5B]" />
             <span>Zona Aktif</span>
           </p>
           <p className="text-sm font-bold text-[var(--text)] tabular-nums mt-0.5 whitespace-nowrap">
@@ -491,7 +491,7 @@ export function LocationRiskAreaCard({
         </div>
         <div className="px-2">
           <p className="inline-flex items-center gap-1.5 text-[11px] text-[var(--text-muted)] whitespace-nowrap">
-            <span className="h-2 w-2 rounded-full bg-[#00E096]" />
+            <span className="h-2 w-2 rounded-full bg-[#5FA8A3]" />
             <span>Risiko</span>
           </p>
           <p className="text-sm font-bold text-[var(--text)] capitalize mt-0.5 whitespace-nowrap">
@@ -541,11 +541,11 @@ export function RadiusVsDistanceCard({ volcanoes }: { volcanoes: Volcano[] }) {
             >
               <div className="flex items-end gap-1 h-[88px]">
                 <div
-                  className="w-2.5 rounded-t-[4px] bg-[#4AB58E]"
+                  className="w-2.5 rounded-t-[4px] bg-[#EF6C00]"
                   style={{ height: `${radH}px` }}
                 />
                 <div
-                  className="w-2.5 rounded-t-[4px] bg-[#FFCF00]"
+                  className="w-2.5 rounded-t-[4px] bg-[#1F5F5B]"
                   style={{ height: `${distH}px` }}
                 />
               </div>
@@ -560,7 +560,7 @@ export function RadiusVsDistanceCard({ volcanoes }: { volcanoes: Volcano[] }) {
       <div className="space-y-2.5 pt-1">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
-            <span className="h-9 w-9 rounded-[10px] bg-[#E2FFF3] dark:bg-emerald-950/50 text-[#27AE60] flex items-center justify-center shrink-0">
+            <span className="h-9 w-9 rounded-[10px] bg-[#FFF5EB] dark:bg-amber-950/50 text-[#EF6C00] flex items-center justify-center shrink-0">
               <ShieldAlert className="h-4 w-4" />
             </span>
             <div>
@@ -572,14 +572,14 @@ export function RadiusVsDistanceCard({ volcanoes }: { volcanoes: Volcano[] }) {
               </p>
             </div>
           </div>
-          <span className="text-sm font-bold text-[#27AE60] tabular-nums shrink-0 whitespace-nowrap">
+          <span className="text-sm font-bold text-[#EF6C00] tabular-nums shrink-0 whitespace-nowrap">
             {nearest ? `${nearest.danger_radius_km} km` : '-'}
           </span>
         </div>
 
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
-            <span className="h-9 w-9 rounded-[10px] bg-[#FFF4DE] dark:bg-amber-950/50 text-[#FFA412] flex items-center justify-center shrink-0">
+            <span className="h-9 w-9 rounded-[10px] bg-[var(--brand-soft)] text-[var(--brand)] flex items-center justify-center shrink-0">
               <Navigation className="h-4 w-4" />
             </span>
             <div>
@@ -591,7 +591,7 @@ export function RadiusVsDistanceCard({ volcanoes }: { volcanoes: Volcano[] }) {
               </p>
             </div>
           </div>
-          <span className="text-sm font-bold text-[#FFA412] tabular-nums shrink-0 whitespace-nowrap">
+          <span className="text-sm font-bold text-[var(--brand)] tabular-nums shrink-0 whitespace-nowrap">
             {nearest?.distance_km !== undefined ? `${nearest.distance_km} km` : '-'}
           </span>
         </div>
@@ -603,12 +603,18 @@ export function RadiusVsDistanceCard({ volcanoes }: { volcanoes: Volcano[] }) {
 /* ============================================================================
  * 5. ROW 3 LEFT — Status Gunung Api (Clean table with zero clipping)
  * ========================================================================== */
-const ROW_THEMES = [
-  { track: '#CDE7FF', fill: '#0095FF', pillBg: '#F0F9FF', pillBorder: '#0095FF', pillText: '#0095FF' },
-  { track: '#8CFAC7', fill: '#00E096', pillBg: '#F0FDF4', pillBorder: '#00E096', pillText: '#00A870' },
-  { track: '#C5A8FF', fill: '#884DFF', pillBg: '#FBF1FF', pillBorder: '#884DFF', pillText: '#884DFF' },
-  { track: '#FFD5A4', fill: '#FF8F0D', pillBg: '#FEF6E6', pillBorder: '#FF8900', pillText: '#D97200' },
-];
+function volcanoLevelTheme(level: number) {
+  if (level >= 4) {
+    return { track: '#FAD4D4', fill: '#C62828', pillBg: '#FDF2F2', pillBorder: '#C62828', pillText: '#C62828' };
+  }
+  if (level === 3) {
+    return { track: '#FFE0C2', fill: '#EF6C00', pillBg: '#FFF5EB', pillBorder: '#EF6C00', pillText: '#C45500' };
+  }
+  if (level === 2) {
+    return { track: '#FDEBC8', fill: '#D97706', pillBg: '#FEF7E6', pillBorder: '#D97706', pillText: '#B45309' };
+  }
+  return { track: '#C8E6C9', fill: '#2E7D32', pillBg: '#EDF7EE', pillBorder: '#2E7D32', pillText: '#2E7D32' };
+}
 
 export function VolcanoStatusTableCard({ volcanoes }: { volcanoes: Volcano[] }) {
   const rows = volcanoes.slice(0, 5);
@@ -635,7 +641,7 @@ export function VolcanoStatusTableCard({ volcanoes }: { volcanoes: Volcano[] }) 
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse text-sm">
           <thead>
-            <tr className="border-b border-[var(--border)] text-[12px] font-medium text-[#96A5B8]">
+            <tr className="border-b border-[var(--border)] text-[12px] font-medium text-[var(--text-muted)]">
               <th className="pb-2.5 pr-3 font-medium whitespace-nowrap">#</th>
               <th className="pb-2.5 pr-3 font-medium whitespace-nowrap">Gunung</th>
               <th className="pb-2.5 pr-4 font-medium whitespace-nowrap">Level</th>
@@ -644,7 +650,7 @@ export function VolcanoStatusTableCard({ volcanoes }: { volcanoes: Volcano[] }) 
           </thead>
           <tbody className="divide-y divide-[var(--border)]">
             {rows.map((v, idx) => {
-              const theme = ROW_THEMES[idx % ROW_THEMES.length];
+              const theme = volcanoLevelTheme(v.level);
               const progressPct = Math.min(100, Math.max(25, (v.level / 4) * 100));
               const shortName = v.name.replace(/^Gunung\s+/i, 'G. ');
               return (
@@ -744,8 +750,8 @@ export function VonaAshStackedCard({ capFeed }: { capFeed: CapFeedPayload | null
               title={`${bar.label}: ${bar.topVal} alert / ${bar.bottomVal} gunung`}
             >
               <div className="w-4 rounded-[4px] overflow-hidden flex flex-col justify-end">
-                <div className="w-full bg-[#0095FF]" style={{ height: `${topPx}px` }} />
-                <div className="w-full bg-[#00E096]" style={{ height: `${bottomPx}px` }} />
+                <div className="w-full bg-[#1F5F5B]" style={{ height: `${topPx}px` }} />
+                <div className="w-full bg-[#EF6C00]" style={{ height: `${bottomPx}px` }} />
               </div>
               <span className="mt-2 text-[11px] font-semibold text-[var(--text-muted)] whitespace-nowrap">
                 {bar.label}
@@ -758,7 +764,7 @@ export function VonaAshStackedCard({ capFeed }: { capFeed: CapFeedPayload | null
       <div className="pt-3 border-t border-[var(--border)] grid grid-cols-2 divide-x divide-[var(--border)] text-center">
         <div className="px-2">
           <p className="inline-flex items-center gap-1.5 text-[11px] text-[var(--text-muted)] whitespace-nowrap">
-            <span className="h-2 w-2 rounded-full bg-[#0095FF]" />
+            <span className="h-2 w-2 rounded-full bg-[#1F5F5B]" />
             <span>VEN</span>
           </p>
           <p className="text-base font-bold text-[var(--text)] tabular-nums mt-0.5">
@@ -767,7 +773,7 @@ export function VonaAshStackedCard({ capFeed }: { capFeed: CapFeedPayload | null
         </div>
         <div className="px-2">
           <p className="inline-flex items-center gap-1.5 text-[11px] text-[var(--text-muted)] whitespace-nowrap">
-            <span className="h-2 w-2 rounded-full bg-[#00E096]" />
+            <span className="h-2 w-2 rounded-full bg-[#EF6C00]" />
             <span>VONA</span>
           </p>
           <p className="text-base font-bold text-[var(--text)] tabular-nums mt-0.5">
