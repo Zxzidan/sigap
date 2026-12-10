@@ -1,7 +1,8 @@
-const CACHE_NAME = 'sigap-v4';
+const CACHE_NAME = 'sigap-v5';
 const APP_SHELL = [
   '/',
   '/beranda',
+  '/profil',
   '/login',
   '/register',
   '/peta',
@@ -9,8 +10,10 @@ const APP_SHELL = [
   '/belajar',
   '/pengaturan',
   '/manifest.webmanifest',
-  '/icons/icon-192.svg',
-  '/icons/icon-512.svg',
+  '/icons/icon-192.png',
+  '/icons/icon-512.png',
+  '/images/sigap-emblem.png',
+  '/images/sigap-logo.png',
   '/images/hero-semeru.jpg',
   '/images/evacuation-ready.jpg',
 ];
@@ -110,8 +113,8 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(payload.title, {
       body: payload.body,
-      icon: '/icons/icon-192.svg',
-      badge: '/icons/icon-192.svg',
+      icon: '/icons/icon-192.png',
+      badge: '/icons/icon-192.png',
       data: { url: payload.url || '/' },
     })
   );

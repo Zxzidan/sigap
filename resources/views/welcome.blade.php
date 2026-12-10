@@ -19,7 +19,10 @@
 </head>
 <body>
     <div class="wrap">
-        <span class="badge">Laravel 13 Backend API</span>
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
+            <img src="/sigap-emblem.png" alt="Logo SIGAP" width="44" height="44" style="object-fit:contain;">
+            <span class="badge">Laravel 13 Backend API</span>
+        </div>
         <h1>SIGAP API</h1>
         <p>Server API aktif untuk lapisan aksi personal berbasis data resmi MAGMA Indonesia PVMBG. Untuk membuka tampilan website utama, kunjungi aplikasi frontend di bawah ini.</p>
         <a class="cta" href="{{ config('magma.frontend_url', 'http://localhost:3000') }}">Buka Website SIGAP &rarr;</a>
