@@ -46,7 +46,8 @@ function getPageTitle(pathname: string): string {
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, logout, volcanoes, capFeed, isOffline, isSimulationActive } = useApp();
+  const { user, logout, volcanoes, capFeed, magmaV2Dashboard, isOffline, isSimulationActive } =
+    useApp();
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -363,7 +364,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 className="h-2 w-2 rounded-full"
                 style={{ backgroundColor: isOffline ? '#D97706' : '#2E7D32' }}
               />
-              <span>{isOffline ? 'Mode Offline' : 'MAGMA Public API'}</span>
+              <span>
+                {isOffline
+                  ? 'Mode Offline'
+                  : magmaV2Dashboard?.available
+                  ? 'MAGMA API v2 Live'
+                  : 'MAGMA Public API'}
+              </span>
             </span>
 
             {/* Notification Bell Icon Box (SIGAP Soft Teal) */}
