@@ -560,10 +560,10 @@ export default function LandingWebsitePage() {
                     role="tab"
                     aria-selected={active}
                     onClick={() => setOverviewTab(key)}
-                    className={`min-h-[56px] px-4 py-3 rounded-2xl border text-left flex items-center gap-3 shrink-0 lg:w-full transition-colors ${
+                    className={`min-h-[56px] px-4 py-3 rounded-2xl border text-left flex items-center gap-3 shrink-0 lg:w-full transition-colors cursor-pointer focus:outline-none ${
                       active
                         ? 'border-[var(--brand)] bg-[var(--brand)] text-white shadow-sm'
-                        : 'border-[var(--border)] bg-[var(--bg)] text-[var(--text)] hover:border-[var(--brand)]'
+                        : 'border-[var(--border)] bg-[var(--bg)] text-[var(--text)] hover:border-transparent hover:bg-[var(--border)]/80'
                     }`}
                   >
                     <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
