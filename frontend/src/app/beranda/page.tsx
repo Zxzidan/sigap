@@ -56,6 +56,7 @@ export default function BerandaDashboardPage() {
     locationAwareness,
     capFeed,
     mapLayers,
+    magmaV2Dashboard,
     isLoadingPublicApi,
     isOffline,
     lastUpdatedAt,
@@ -244,9 +245,13 @@ export default function BerandaDashboardPage() {
       {/* COMPACT LOCATION & SYNC UTILITY STRIP */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <p className="text-xs sm:text-sm text-[var(--text-muted)]">
-          Data live <strong className="text-[var(--text)] font-semibold">MAGMA Public API · PVMBG</strong> · Sinkronisasi{' '}
+          Data live{' '}
+          <strong className="text-[var(--text)] font-semibold">
+            {magmaV2Dashboard?.available ? 'MAGMA API v2 · PVMBG' : 'MAGMA Public API · PVMBG'}
+          </strong>{' '}
+          · Sinkronisasi{' '}
           <span className="tabular-nums font-medium text-[var(--text)]">
-            {formatWibTime(capFeed?.fetched_at || lastUpdatedAt)}
+            {formatWibTime(magmaV2Dashboard?.fetched_at || capFeed?.fetched_at || lastUpdatedAt)}
           </span>
         </p>
 
