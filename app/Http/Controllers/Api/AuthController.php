@@ -11,6 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
 class AuthController extends Controller
@@ -93,6 +94,97 @@ class AuthController extends Controller
         ]);
     }
 
+    public function updateProfile(Request $request): JsonResponse
+    {
+        $apiToken = $this->resolveBearerToken($request);
+
+        if ($apiToken === null || $apiToken->user === null) {
+            return response()->json([
+                'message' => 'Sesi tidak valid atau telah berakhir.',
+            ], 401);
+        }
+
+        $user = $apiToken->user;
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'min:2', 'max:120'],
+            'email' => [
+                'required',
+                'string',
+                'email',
+                'max:190',
+                Rule::unique('users', 'email')->ignore($user->id),
+            ],
+            'role' => ['required', 'string', 'in:warga,relawan'],
+            'phone' => ['nullable', 'string', 'max:32'],
+            'region' => ['nullable', 'string', 'max:120'],
+        ], [
+            'name.required' => 'Nama lengkap wajib diisi.',
+            'name.min' => 'Nama lengkap minimal 2 karakter.',
+            'email.required' => 'Alamat email wajib diisi.',
+            'email.email' => 'Format alamat email tidak valid.',
+            'email.unique' => 'Email ini sudah digunakan oleh akun lain.',
+            'role.in' => 'Peran harus warga atau relawan.',
+        ]);
+
+        $user->update([
+            'name' => trim((string) $validated['name']),
+            'email' => strtolower(trim((string) $validated['email'])),
+            'role' => (string) $validated['role'],
+            'phone' => isset($validated['phone']) && trim((string) $validated['phone']) !== ''
+                ? trim((string) $validated['phone'])
+                : null,
+            'region' => isset($validated['region']) && trim((string) $validated['region']) !== ''
+                ? trim((string) $validated['region'])
+                : null,
+        ]);
+
+        return response()->json([
+            'message' => 'Profil akun Anda berhasil diperbarui.',
+            'user' => $this->formatUser($user->fresh()),
+        ]);
+    }
+
+    public function updatePassword(Request $request): JsonResponse
+    {
+        $apiToken = $this->resolveBearerToken($request);
+
+        if ($apiToken === null || $apiToken->user === null) {
+            return response()->json([
+                'message' => 'Sesi tidak valid atau telah berakhir.',
+            ], 401);
+        }
+
+        $user = $apiToken->user;
+
+        $validated = $request->validate([
+            'current_password' => ['required', 'string'],
+            'password' => ['required', 'confirmed', Password::min(8)],
+        ], [
+            'current_password.required' => 'Kata sandi saat ini wajib diisi.',
+            'password.required' => 'Kata sandi baru wajib diisi.',
+            'password.confirmed' => 'Konfirmasi kata sandi baru tidak cocok.',
+            'password.min' => 'Kata sandi baru minimal 8 karakter.',
+        ]);
+
+        if (! Hash::check((string) $validated['current_password'], (string) $user->password)) {
+            return response()->json([
+                'message' => 'Kata sandi saat ini tidak sesuai.',
+                'errors' => [
+                    'current_password' => ['Kata sandi saat ini tidak sesuai.'],
+                ],
+            ], 422);
+        }
+
+        $user->update([
+            'password' => (string) $validated['password'],
+        ]);
+
+        return response()->json([
+            'message' => 'Kata sandi berhasil diperbarui.',
+        ]);
+    }
+
     public function logout(Request $request): JsonResponse
     {
         $apiToken = $this->resolveBearerToken($request);
@@ -146,7 +238,7 @@ class AuthController extends Controller
     }
 
     /**
-     * @return array{id: int, name: string, email: string, role: string, created_at: ?string}
+     * @return array{id: int, name: string, email: string, role: string, phone: ?string, region: ?string, created_at: ?string}
      */
     private function formatUser(User $user): array
     {
@@ -155,6 +247,8 @@ class AuthController extends Controller
             'name' => $user->name,
             'email' => $user->email,
             'role' => $user->role ?: 'warga',
+            'phone' => $user->phone,
+            'region' => $user->region,
             'created_at' => $user->created_at?->toIso8601String(),
         ];
     }

@@ -65,4 +65,52 @@ class AuthApiTest extends TestCase
             ->assertJsonPath('user.role', 'relawan')
             ->assertJsonStructure(['user', 'token']);
     }
+
+    public function test_authenticated_user_can_update_profile_and_password(): void
+    {
+        $register = $this->postJson('/api/auth/register', [
+            'name' => 'Budi Santoso',
+            'email' => 'budi@sigap.id',
+            'role' => 'warga',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])->assertCreated();
+
+        $token = (string) $register->json('token');
+
+        $this->withToken($token)
+            ->putJson('/api/auth/profile', [
+                'name' => 'Budi Santoso Relawan',
+                'email' => 'budi.baru@sigap.id',
+                'role' => 'relawan',
+                'phone' => '081234567890',
+                'region' => 'Candipuro, Lumajang',
+            ])
+            ->assertOk()
+            ->assertJsonPath('user.name', 'Budi Santoso Relawan')
+            ->assertJsonPath('user.role', 'relawan')
+            ->assertJsonPath('user.phone', '081234567890')
+            ->assertJsonPath('user.region', 'Candipuro, Lumajang');
+
+        $this->withToken($token)
+            ->putJson('/api/auth/password', [
+                'current_password' => 'salahbanget',
+                'password' => 'sandibaru2026',
+                'password_confirmation' => 'sandibaru2026',
+            ])
+            ->assertUnprocessable();
+
+        $this->withToken($token)
+            ->putJson('/api/auth/password', [
+                'current_password' => 'password123',
+                'password' => 'sandibaru2026',
+                'password_confirmation' => 'sandibaru2026',
+            ])
+            ->assertOk();
+
+        $this->postJson('/api/auth/login', [
+            'email' => 'budi.baru@sigap.id',
+            'password' => 'sandibaru2026',
+        ])->assertOk();
+    }
 }

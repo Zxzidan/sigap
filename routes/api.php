@@ -42,6 +42,8 @@ Route::middleware('throttle:120,1')->group(function (): void {
         Route::post('/register', [AuthController::class, 'register'])->name('api.auth.register');
         Route::post('/login', [AuthController::class, 'login'])->name('api.auth.login');
         Route::get('/me', [AuthController::class, 'me'])->name('api.auth.me');
+        Route::put('/profile', [AuthController::class, 'updateProfile'])->name('api.auth.profile.update');
+        Route::put('/password', [AuthController::class, 'updatePassword'])->name('api.auth.password.update');
         Route::post('/logout', [AuthController::class, 'logout'])->name('api.auth.logout');
     });
 
