@@ -7,6 +7,7 @@ import {
   fetchCurrentUser,
   fetchHazards,
   fetchLocationAwareness,
+  fetchMagmaV2Dashboard,
   fetchMapLayers,
   loginAccount,
   logoutAccount,
@@ -32,6 +33,7 @@ import type {
   Earthquake,
   EvacuationPoint,
   LocationAwarenessData,
+  MagmaV2DashboardData,
   MapLayersData,
   SavedLocation,
   UserProfile,
@@ -61,6 +63,7 @@ interface AppContextValue {
   locationAwareness: LocationAwarenessData | null;
   capFeed: CapFeedPayload | null;
   mapLayers: MapLayersData | null;
+  magmaV2Dashboard: MagmaV2DashboardData | null;
   isLoadingPublicApi: boolean;
   isOffline: boolean;
   apiError: string | null;
@@ -112,6 +115,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [locationAwareness, setLocationAwareness] = useState<LocationAwarenessData | null>(null);
   const [capFeed, setCapFeed] = useState<CapFeedPayload | null>(null);
   const [mapLayers, setMapLayers] = useState<MapLayersData | null>(null);
+  const [magmaV2Dashboard, setMagmaV2Dashboard] = useState<MagmaV2DashboardData | null>(null);
   const [isLoadingPublicApi, setIsLoadingPublicApi] = useState(false);
   const [isOffline, setIsOffline] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
@@ -200,6 +204,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             : Promise.resolve(null),
           fetchCapFeed(30, 12, false),
           fetchMapLayers(),
+          fetchMagmaV2Dashboard(7),
         ]);
 
         const [hazardsRes, cardRes] = await Promise.all([
@@ -216,7 +221,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         setApiError(null);
         setIsOffline(false);
 
-        const [locResult, capResult, layersResult] = await publicApiPromises;
+        const [locResult, capResult, layersResult, v2Result] = await publicApiPromises;
         if (locResult.status === 'fulfilled' && locResult.value) {
           setLocationAwareness(locResult.value.data);
         }
@@ -225,6 +230,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         }
         if (layersResult.status === 'fulfilled') {
           setMapLayers(layersResult.value.data);
+        }
+        if (v2Result.status === 'fulfilled') {
+          setMagmaV2Dashboard(v2Result.value.data);
         }
 
         await Promise.all([
@@ -507,6 +515,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         locationAwareness,
         capFeed,
         mapLayers,
+        magmaV2Dashboard,
         isLoadingPublicApi,
         isOffline,
         apiError,
