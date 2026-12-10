@@ -33,5 +33,9 @@
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
         <env name="MAGMA_PUBLIC_API_ENABLED" value="false"/>
+        <env name="MAGMA_API_BASE_URL" value=""/>
+        <env name="MAGMA_APP_ID" value=""/>
+        <env name="MAGMA_SECRET_KEY" value=""/>
+        <env name="MAGMA_API_KEY" value=""/>
     </php>
 </phpunit>
