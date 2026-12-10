@@ -55,6 +55,10 @@ html.large-text {
   font-size: 20px;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   background-color: var(--bg);
   color: var(--text);
