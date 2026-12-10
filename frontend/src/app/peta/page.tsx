@@ -3,7 +3,7 @@
 import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useSearchParams } from 'next/navigation';
-import { List, Map as MapIcon, Search, Shield, Navigation } from 'lucide-react';
+import { Layers, List, Map as MapIcon, Search, Shield, Navigation } from 'lucide-react';
 import { useApp } from '@/components/AppProvider';
 import { EvacPointSheet } from '@/components/EvacPointSheet';
 import { EarthquakeHazardRow, VolcanoHazardRow } from '@/components/HazardListItem';
@@ -25,13 +25,27 @@ const DynamicMapView = dynamic(
 function MapPageInner() {
   const searchParams = useSearchParams();
   const focusSlug = searchParams.get('focus');
-  const { volcanoes, earthquakes, evacuationPoints, primaryLocation, showToast } = useApp();
+  const {
+    volcanoes,
+    earthquakes,
+    evacuationPoints,
+    primaryLocation,
+    capFeed,
+    mapLayers,
+    showToast,
+  } = useApp();
 
   const [filter, setFilter] = useState<'all' | 'volcano' | 'earthquake' | 'evacuation'>('all');
   const [viewMode, setViewMode] = useState<'map' | 'list'>('map');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedPoint, setSelectedPoint] = useState<EvacuationPoint | null>(null);
   const [savedShelterId, setSavedShelterId] = useState<number | null>(null);
+  const [wmsEnabled, setWmsEnabled] = useState(false);
+  const [focusCoords, setFocusCoords] = useState<{
+    lat: number;
+    lng: number;
+    zoom?: number;
+  } | null>(null);
 
   useEffect(() => {
     getEvacuationPlan().then((plan) => setSavedShelterId(plan.savedShelterId));
@@ -126,6 +140,28 @@ function MapPageInner() {
               {item.label}
             </button>
           ))}
+          <button
+            type="button"
+            onClick={() => {
+              const next = !wmsEnabled;
+              setWmsEnabled(next);
+              const featured = mapLayers?.featured_layers?.[0];
+              if (next && featured) {
+                setFocusCoords(featured.center);
+              } else {
+                setFocusCoords(null);
+              }
+            }}
+            aria-pressed={wmsEnabled}
+            className={`min-h-[38px] px-3 rounded-full text-xs font-bold shrink-0 border inline-flex items-center gap-1.5 transition-colors ${
+              wmsEnabled
+                ? 'bg-orange-600 text-white border-orange-600'
+                : 'bg-[var(--surface)] text-[var(--text)] border-[var(--border)] hover:border-[var(--brand)]'
+            }`}
+          >
+            <Layers className="h-3.5 w-3.5" />
+            <span>{wmsEnabled ? 'WMS Zonasi PVMBG: Aktif' : 'Layer WMS PVMBG'}</span>
+          </button>
         </div>
       </div>
 
@@ -139,6 +175,18 @@ function MapPageInner() {
             userLocation={primaryLocation}
             filter={filter}
             focusSlug={focusSlug}
+            focusCoords={focusCoords}
+            capPolygons={capFeed?.analytics?.map_polygons ?? []}
+            wmsOverlay={
+              mapLayers?.wms_url
+                ? {
+                    enabled: wmsEnabled,
+                    wmsUrl: mapLayers.wms_url,
+                    layerName:
+                      mapLayers.featured_layers?.[0]?.id ?? 'stakeholder_pvmbg:Jabar_Zonasi',
+                  }
+                : null
+            }
             onSelectEvacPoint={(p) => setSelectedPoint(p)}
           />
 

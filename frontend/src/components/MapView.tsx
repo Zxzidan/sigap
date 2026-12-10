@@ -2,7 +2,19 @@
 
 import React, { useEffect, useRef } from 'react';
 import L from 'leaflet';
-import type { Earthquake, EvacuationPoint, SavedLocation, Volcano } from '@/lib/types';
+import type {
+  CapMapPolygon,
+  Earthquake,
+  EvacuationPoint,
+  SavedLocation,
+  Volcano,
+} from '@/lib/types';
+
+interface WmsOverlayConfig {
+  enabled: boolean;
+  wmsUrl: string;
+  layerName: string;
+}
 
 interface MapViewProps {
   volcanoes: Volcano[];
@@ -11,7 +23,17 @@ interface MapViewProps {
   userLocation: SavedLocation | null;
   filter: 'all' | 'volcano' | 'earthquake' | 'evacuation';
   focusSlug?: string | null;
+  focusCoords?: { lat: number; lng: number; zoom?: number } | null;
+  capPolygons?: CapMapPolygon[];
+  wmsOverlay?: WmsOverlayConfig | null;
   onSelectEvacPoint: (point: EvacuationPoint) => void;
+}
+
+function capPolygonColor(levelNumber: number): string {
+  if (levelNumber >= 4) return '#C62828';
+  if (levelNumber === 3) return '#EF6C00';
+  if (levelNumber === 2) return '#D97706';
+  return '#1F5F5B';
 }
 
 export function MapView({
@@ -21,11 +43,15 @@ export function MapView({
   userLocation,
   filter,
   focusSlug,
+  focusCoords,
+  capPolygons = [],
+  wmsOverlay = null,
   onSelectEvacPoint,
 }: MapViewProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const layerGroupRef = useRef<L.LayerGroup | null>(null);
+  const wmsLayerRef = useRef<L.TileLayer.WMS | null>(null);
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
@@ -52,8 +78,43 @@ export function MapView({
       map.remove();
       mapRef.current = null;
       layerGroupRef.current = null;
+      wmsLayerRef.current = null;
     };
   }, []);
+
+  // Manage Public PVMBG GeoServer WMS Overlay (version 1.1.1 + tiled=true per MAGMA docs)
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    if (wmsLayerRef.current) {
+      map.removeLayer(wmsLayerRef.current);
+      wmsLayerRef.current = null;
+    }
+
+    if (wmsOverlay?.enabled && wmsOverlay.wmsUrl && wmsOverlay.layerName) {
+      const wmsOptions = {
+        layers: wmsOverlay.layerName,
+        format: 'image/png',
+        transparent: true,
+        version: '1.1.1',
+        tiled: true,
+        opacity: 0.72,
+        attribution: 'Zonasi WMS: PVMBG GeoServer',
+      } as L.WMSOptions & { tiled: boolean };
+
+      const wmsLayer = L.tileLayer.wms(wmsOverlay.wmsUrl, wmsOptions);
+      wmsLayer.addTo(map);
+      wmsLayerRef.current = wmsLayer;
+    }
+  }, [wmsOverlay?.enabled, wmsOverlay?.wmsUrl, wmsOverlay?.layerName]);
+
+  // Focus on explicit coordinates when requested (e.g., WMS Jabar preview)
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !focusCoords) return;
+    map.setView([focusCoords.lat, focusCoords.lng], focusCoords.zoom ?? 10, { animate: true });
+  }, [focusCoords]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -61,6 +122,30 @@ export function MapView({
     if (!map || !group) return;
 
     group.clearLayers();
+
+    // Real PVMBG CAP VEN Hazard Polygons (Public CAP v1.2 XML)
+    if ((filter === 'all' || filter === 'volcano') && capPolygons.length > 0) {
+      capPolygons.forEach((capPoly) => {
+        const stroke = capPolygonColor(capPoly.level_number);
+        capPoly.polygons.forEach((ring) => {
+          if (ring.length < 3) return;
+          L.polygon(ring, {
+            color: stroke,
+            fillColor: stroke,
+            fillOpacity: 0.2,
+            weight: 2,
+          })
+            .bindPopup(
+              `<div style="min-width:170px">
+                <strong>Poligon Bahaya CAP: G. ${capPoly.volcano_name}</strong><br/>
+                <span style="color:${stroke};font-weight:700">${capPoly.alert_level ?? 'Aktif'}</span><br/>
+                <span style="font-size:12px">${capPoly.area_desc ?? ''}</span>
+              </div>`
+            )
+            .addTo(group);
+        });
+      });
+    }
 
     // User location marker
     if (userLocation) {
@@ -82,7 +167,7 @@ export function MapView({
           radius: v.danger_radius_km * 1000,
           color: v.level_color,
           fillColor: v.level_color,
-          fillOpacity: v.level >= 3 ? 0.22 : 0.12,
+          fillOpacity: v.level >= 3 ? 0.2 : 0.11,
           weight: 2,
           dashArray: v.level >= 3 ? undefined : '6 4',
         }).addTo(group);
@@ -100,6 +185,7 @@ export function MapView({
               <strong>${v.name}</strong><br/>
               <span style="color:${v.level_color};font-weight:700">${v.level_roman} (${v.level_label})</span><br/>
               Radius bahaya: ${v.danger_radius_km} km<br/>
+              ${v.vona_code ? `VONA: <strong>${v.vona_code}</strong><br/>` : ''}
               <a href="/gunung/${v.slug}" style="color:#1F5F5B;font-weight:700;text-decoration:underline">Lihat detail & rekomendasi →</a>
             </div>`
           )
@@ -146,13 +232,23 @@ export function MapView({
       });
     }
 
-    if (focusSlug) {
+    if (focusSlug && !focusCoords) {
       const target = volcanoes.find((v) => v.slug === focusSlug);
       if (target) {
         map.setView([target.lat, target.lng], 11, { animate: true });
       }
     }
-  }, [volcanoes, earthquakes, evacuationPoints, userLocation, filter, focusSlug, onSelectEvacPoint]);
+  }, [
+    volcanoes,
+    earthquakes,
+    evacuationPoints,
+    userLocation,
+    filter,
+    focusSlug,
+    focusCoords,
+    capPolygons,
+    onSelectEvacPoint,
+  ]);
 
   const handleRecenter = () => {
     if (!mapRef.current) return;
@@ -170,7 +266,7 @@ export function MapView({
         type="button"
         onClick={handleRecenter}
         aria-label="Pusatkan peta ke lokasi saya"
-        className="absolute right-3 bottom-24 z-[500] h-12 px-3.5 rounded-xl bg-[var(--surface)] border border-[var(--border)] shadow-lg text-xs font-bold text-[var(--text)] hover:border-[var(--brand)]"
+        className="absolute right-3 bottom-4 z-[500] h-10 px-3.5 rounded-xl bg-[var(--surface)]/95 border border-[var(--border)] shadow-lg text-xs font-bold text-[var(--text)] hover:border-[var(--brand)] transition-colors"
       >
         ◎ Lokasi saya
       </button>
