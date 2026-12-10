@@ -583,7 +583,7 @@ export default function LandingWebsitePage() {
             </div>
 
             {/* Right Interactive Module Detail Panel */}
-            <div className="lg:col-span-8 rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-6 sm:p-8 flex flex-col justify-between min-h-[340px]">
+            <div className="lg:col-span-8 rounded-2xl bg-[var(--surface)] shadow-md p-6 sm:p-8 flex flex-col justify-between min-h-[340px]">
               <div className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="inline-flex items-center gap-2 text-xs font-bold px-3 py-1 rounded-full bg-[var(--brand-soft)] text-[var(--brand)]">
