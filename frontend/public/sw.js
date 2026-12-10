@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sigap-v11';
+const CACHE_NAME = 'sigap-v14';
 const APP_SHELL = [
   '/',
   '/beranda',
