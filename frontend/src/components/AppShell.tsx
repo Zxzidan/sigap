@@ -366,15 +366,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <span>{isOffline ? 'Mode Offline' : 'MAGMA Public API'}</span>
             </span>
 
-            {/* Notification Bell Icon Box (Figma #FFFAF1 warm button) */}
+            {/* Notification Bell Icon Box (SIGAP Soft Teal) */}
             <Link
               href="/pengaturan#notifikasi"
               aria-label="Pengaturan notifikasi bahaya"
-              className="relative h-11 w-11 rounded-[12px] bg-[#FFFAF1] dark:bg-amber-950/40 border border-amber-200/60 dark:border-amber-800/60 flex items-center justify-center text-[#FFA412] hover:scale-[1.03] transition-transform"
+              className="relative h-11 w-11 rounded-[12px] bg-[var(--brand-soft)] border border-[var(--brand)]/20 flex items-center justify-center text-[var(--brand)] hover:scale-[1.03] transition-transform"
             >
               <Bell className="h-5 w-5" />
               {capTotal > 0 && (
-                <span className="absolute top-2.5 right-2.5 h-2 w-2 rounded-full bg-[#EB5757] ring-2 ring-[#FFFAF1] dark:ring-amber-950" />
+                <span className="absolute top-2.5 right-2.5 h-2 w-2 rounded-full bg-[#C62828] ring-2 ring-[var(--brand-soft)]" />
               )}
             </Link>
 
