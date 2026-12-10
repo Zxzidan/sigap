@@ -1,16 +1,18 @@
 @import "tailwindcss";
 @import "leaflet/dist/leaflet.css";
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --bg: #F7F8FA;
+  --bg: #FAFBFC;
   --surface: #FFFFFF;
-  --surface-subtle: #EFF3F6;
-  --text: #14202B;
-  --text-muted: #5A6B7B;
+  --surface-subtle: #F9FAFB;
+  --text: #151D48;
+  --text-heading: #05004E;
+  --text-muted: #737791;
   --brand: #1F5F5B;
   --brand-hover: #174946;
   --brand-soft: #E6F3F2;
-  --border: #DCE2E8;
+  --border: #EDF2F6;
 
   --status-normal: #2E7D32;
   --status-waspada: #F9A825;
@@ -24,6 +26,7 @@ html.dark {
   --surface: #1A2129;
   --surface-subtle: #232D37;
   --text: #E8EDF2;
+  --text-heading: #F8FAFC;
   --text-muted: #9AA9B8;
   --brand: #4FB3AC;
   --brand-hover: #3C9992;
@@ -62,7 +65,7 @@ html {
 body {
   background-color: var(--bg);
   color: var(--text);
-  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: 'Poppins', 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
@@ -79,8 +82,12 @@ body {
 .tb-card {
   background-color: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 16px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  border-radius: 20px;
+  box-shadow: 0 4px 20px 0 rgba(238, 238, 238, 0.55);
+}
+
+html.dark .tb-card {
+  box-shadow: 0 4px 20px 0 rgba(0, 0, 0, 0.28);
 }
 
 .tb-btn {
