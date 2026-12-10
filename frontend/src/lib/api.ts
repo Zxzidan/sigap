@@ -8,6 +8,7 @@ import type {
   HazardsPayload,
   HouseholdProfile,
   LocationAwarenessData,
+  MagmaV2DashboardData,
   MapLayersData,
   Volcano,
 } from './types';
@@ -108,6 +109,14 @@ export async function fetchCapAlertDetail(
 
 export async function fetchMapLayers(): Promise<{ data: MapLayersData }> {
   return fetchJson<{ data: MapLayersData }>('/magma/public/map-layers');
+}
+
+export async function fetchMagmaV2Dashboard(
+  period = 7
+): Promise<{ data: MagmaV2DashboardData }> {
+  return fetchJson<{ data: MagmaV2DashboardData }>(
+    `/magma/v2/dashboard?period=${encodeURIComponent(String(period))}`
+  );
 }
 
 export async function fetchVolcanoDetail(
