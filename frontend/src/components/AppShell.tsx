@@ -184,15 +184,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         } lg:translate-x-0`}
       >
         <div className="px-5 pt-6 pb-4 flex flex-col flex-1 overflow-y-auto">
-          {/* Brand Header inside Sidebar (like Figma "Dabang") */}
-          <div className="flex items-center justify-between px-2 mb-8">
-            <Link href="/" className="flex items-center gap-3">
-              <div className="h-11 w-11 rounded-[12px] bg-[var(--brand)] flex items-center justify-center shadow-[0_10px_20px_rgba(31,95,91,0.22)]">
-                <Logo size={28} />
+          {/* Brand Header inside Sidebar */}
+          <div className="flex items-center justify-between gap-2 px-1 mb-8">
+            <Link href="/" className="flex items-center gap-2.5 min-w-0">
+              <Logo size={36} />
+              <div className="leading-tight min-w-0">
+                <span className="font-extrabold text-base sm:text-lg tracking-tight text-[var(--text)] block">
+                  SIGAP
+                </span>
+                <span className="text-[11px] font-semibold text-[var(--text-muted)] block truncate">
+                  Geohazard & Aksi Personal
+                </span>
               </div>
-              <span className="text-xl font-bold tracking-tight text-[var(--text)]">
-                SIGAP
-              </span>
             </Link>
             <button
               type="button"
