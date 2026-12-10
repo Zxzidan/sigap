@@ -172,6 +172,7 @@ export interface HazardsPayload {
   evacuation_points: EvacuationPoint[];
   meta: {
     is_simulation_active: boolean;
+    private_api_active?: boolean;
     fetched_at: string;
     source: string;
   };
@@ -369,4 +370,63 @@ export interface MapLayersData {
     center: { lat: number; lng: number; zoom: number };
   }[];
   fetched_at: string;
+}
+
+export interface VolcanoLevelAggregate {
+  level: number;
+  status: string;
+  count: number;
+  volcanoes: string[];
+}
+
+export interface RektekItem {
+  domain: string;
+  label: string;
+  date: string | null;
+  title: string;
+  url: string | null;
+}
+
+export interface GroundMovementItem {
+  id: string;
+  title: string;
+  reporter: string | null;
+  occurred_at: string | null;
+  lat: number | null;
+  lng: number | null;
+  province: string | null;
+  regency: string | null;
+  district: string | null;
+  village: string | null;
+  description: string | null;
+  vulnerability: string | null;
+  recommendation: string | null;
+  share_url: string | null;
+}
+
+export interface PressReleaseItem {
+  id: string;
+  title: string;
+  route: string | null;
+  letter_number: string | null;
+  date: string | null;
+  author: string | null;
+  volcano_name: string | null;
+  detail_url: string | null;
+}
+
+export interface MagmaV2DashboardData {
+  available: boolean;
+  source: string;
+  fetched_at: string;
+  period_days: number;
+  volcano_levels: VolcanoLevelAggregate[];
+  statistics: {
+    var: number;
+    ven: number;
+    vona: number;
+  };
+  rektek: RektekItem[];
+  ground_movements: GroundMovementItem[];
+  press_releases: PressReleaseItem[];
 }
