@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\CommunityController;
 use App\Http\Controllers\Api\EarthquakeController;
 use App\Http\Controllers\Api\EvacuationPointController;
 use App\Http\Controllers\Api\HazardController;
+use App\Http\Controllers\Api\MagmaPublicController;
 use App\Http\Controllers\Api\PushSubscriptionController;
 use App\Http\Controllers\Api\SimulationController;
 use App\Http\Controllers\Api\SummaryController;
@@ -26,6 +27,14 @@ Route::middleware('throttle:120,1')->group(function (): void {
     Route::get('/earthquakes', [EarthquakeController::class, 'index'])->name('api.earthquakes.index');
     Route::get('/earthquakes/{earthquake}', [EarthquakeController::class, 'show'])->name('api.earthquakes.show');
     Route::get('/evacuation-points', [EvacuationPointController::class, 'index'])->name('api.evacuation-points.index');
+
+    Route::prefix('magma/public')->group(function (): void {
+        Route::get('/location-awareness', [MagmaPublicController::class, 'locationAwareness'])->name('api.magma.public.location');
+        Route::get('/cap-feed', [MagmaPublicController::class, 'capFeed'])->name('api.magma.public.cap-feed');
+        Route::get('/cap/vona/volcano/{smithsonianId}', [MagmaPublicController::class, 'latestVonaByVolcano'])->name('api.magma.public.vona-volcano');
+        Route::get('/cap/{type}/{identifier}', [MagmaPublicController::class, 'capDetail'])->name('api.magma.public.cap-detail');
+        Route::get('/map-layers', [MagmaPublicController::class, 'mapLayers'])->name('api.magma.public.map-layers');
+    });
 
     Route::post('/action-card', [ActionCardController::class, 'store'])->name('api.action-card.store');
     Route::post('/push/subscribe', [PushSubscriptionController::class, 'store'])->name('api.push.subscribe');
