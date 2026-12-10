@@ -2,9 +2,13 @@ import type {
   ActionCardData,
   AiSummaryData,
   AuthUser,
+  CapAlertDetail,
+  CapFeedPayload,
   Earthquake,
   HazardsPayload,
   HouseholdProfile,
+  LocationAwarenessData,
+  MapLayersData,
   Volcano,
 } from './types';
 
@@ -63,6 +67,47 @@ export async function fetchHazards(lat?: number | null, lng?: number | null): Pr
   }
   const qs = params.toString() ? `?${params.toString()}` : '';
   return fetchJson<HazardsPayload>(`/hazards${qs}`);
+}
+
+export async function fetchLocationAwareness(
+  lat: number,
+  lng: number
+): Promise<{ data: LocationAwarenessData }> {
+  const params = new URLSearchParams({
+    lat: String(lat),
+    lng: String(lng),
+  });
+  return fetchJson<{ data: LocationAwarenessData }>(
+    `/magma/public/location-awareness?${params.toString()}`
+  );
+}
+
+export async function fetchCapFeed(
+  limit = 30,
+  enrich = 12,
+  sync = false
+): Promise<{ data: CapFeedPayload }> {
+  const params = new URLSearchParams({
+    limit: String(limit),
+    enrich: String(enrich),
+  });
+  if (sync) {
+    params.set('sync', '1');
+  }
+  return fetchJson<{ data: CapFeedPayload }>(`/magma/public/cap-feed?${params.toString()}`);
+}
+
+export async function fetchCapAlertDetail(
+  type: 'ven' | 'vona',
+  identifier: string
+): Promise<{ data: CapAlertDetail }> {
+  return fetchJson<{ data: CapAlertDetail }>(
+    `/magma/public/cap/${encodeURIComponent(type)}/${encodeURIComponent(identifier)}`
+  );
+}
+
+export async function fetchMapLayers(): Promise<{ data: MapLayersData }> {
+  return fetchJson<{ data: MapLayersData }>('/magma/public/map-layers');
 }
 
 export async function fetchVolcanoDetail(

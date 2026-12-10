@@ -2,9 +2,12 @@ import type { SavedLocation } from './types';
 
 export const PRESET_LOCATIONS: SavedLocation[] = [
   { id: 'candipuro', label: 'Candipuro, Lumajang (Dekat Semeru)', lat: -8.1794, lng: 113.0631, isPrimary: true },
+  { id: 'merapi-magelang', label: 'Dukun, Magelang (KRB Merapi)', lat: -7.542, lng: 110.446 },
+  { id: 'sleman', label: 'Cangkringan, Sleman (Dekat Merapi)', lat: -7.6378, lng: 110.4642 },
+  { id: 'bandung-lembang', label: 'Lembang, Bandung Barat (WMS Jabar)', lat: -6.8115, lng: 107.6175 },
+  { id: 'pelabuhanratu', label: 'Pelabuhanratu, Sukabumi (Pesisir & Tsunami)', lat: -6.9881, lng: 106.5514 },
   { id: 'lumajang', label: 'Lumajang Kota, Jawa Timur', lat: -8.1335, lng: 113.2248 },
   { id: 'malang', label: 'Malang, Jawa Timur', lat: -7.9666, lng: 112.6326 },
-  { id: 'sleman', label: 'Cangkringan, Sleman (Dekat Merapi)', lat: -7.6378, lng: 110.4642 },
   { id: 'probolinggo', label: 'Sukapura, Probolinggo (Dekat Bromo)', lat: -7.9162, lng: 112.9768 },
   { id: 'surabaya', label: 'Surabaya, Jawa Timur', lat: -7.2575, lng: 112.7521 },
   { id: 'denpasar', label: 'Denpasar, Bali', lat: -8.6705, lng: 115.2126 },

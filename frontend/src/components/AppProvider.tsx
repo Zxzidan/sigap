@@ -3,8 +3,11 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import {
   fetchActionCard,
+  fetchCapFeed,
   fetchCurrentUser,
   fetchHazards,
+  fetchLocationAwareness,
+  fetchMapLayers,
   loginAccount,
   logoutAccount,
   registerAccount,
@@ -25,8 +28,11 @@ import { generateOfflineActionCard } from '@/lib/risk-engine';
 import type {
   ActionCardData,
   AuthUser,
+  CapFeedPayload,
   Earthquake,
   EvacuationPoint,
+  LocationAwarenessData,
+  MapLayersData,
   SavedLocation,
   UserProfile,
   Volcano,
@@ -52,6 +58,10 @@ interface AppContextValue {
   earthquakes: Earthquake[];
   evacuationPoints: EvacuationPoint[];
   actionCard: ActionCardData | null;
+  locationAwareness: LocationAwarenessData | null;
+  capFeed: CapFeedPayload | null;
+  mapLayers: MapLayersData | null;
+  isLoadingPublicApi: boolean;
   isOffline: boolean;
   apiError: string | null;
   lastUpdatedAt: string | null;
@@ -99,6 +109,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [earthquakes, setEarthquakes] = useState<Earthquake[]>([]);
   const [evacuationPoints, setEvacuationPoints] = useState<EvacuationPoint[]>([]);
   const [actionCard, setActionCard] = useState<ActionCardData | null>(null);
+  const [locationAwareness, setLocationAwareness] = useState<LocationAwarenessData | null>(null);
+  const [capFeed, setCapFeed] = useState<CapFeedPayload | null>(null);
+  const [mapLayers, setMapLayers] = useState<MapLayersData | null>(null);
+  const [isLoadingPublicApi, setIsLoadingPublicApi] = useState(false);
   const [isOffline, setIsOffline] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
   const [lastUpdatedAt, setLastUpdatedAt] = useState<string | null>(null);
@@ -178,7 +192,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }
 
       setIsRefreshing(true);
+      setIsLoadingPublicApi(true);
       try {
+        const publicApiPromises = Promise.allSettled([
+          lat !== null && lng !== null
+            ? fetchLocationAwareness(lat, lng)
+            : Promise.resolve(null),
+          fetchCapFeed(30, 12, false),
+          fetchMapLayers(),
+        ]);
+
         const [hazardsRes, cardRes] = await Promise.all([
           fetchHazards(lat, lng),
           fetchActionCard(lat, lng, activeProfile.household),
@@ -192,6 +215,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         setLastUpdatedAt(hazardsRes.meta.fetched_at);
         setApiError(null);
         setIsOffline(false);
+
+        const [locResult, capResult, layersResult] = await publicApiPromises;
+        if (locResult.status === 'fulfilled' && locResult.value) {
+          setLocationAwareness(locResult.value.data);
+        }
+        if (capResult.status === 'fulfilled') {
+          setCapFeed(capResult.value.data);
+        }
+        if (layersResult.status === 'fulfilled') {
+          setMapLayers(layersResult.value.data);
+        }
 
         await Promise.all([
           db.volcanoes.clear().then(() => db.volcanoes.bulkPut(hazardsRes.volcanoes)),
@@ -213,6 +247,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         setActionCard((prev) => prev ?? fallbackCard);
       } finally {
         setIsRefreshing(false);
+        setIsLoadingPublicApi(false);
       }
     },
     []
@@ -469,6 +504,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         earthquakes,
         evacuationPoints,
         actionCard,
+        locationAwareness,
+        capFeed,
+        mapLayers,
+        isLoadingPublicApi,
         isOffline,
         apiError,
         lastUpdatedAt,

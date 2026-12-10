@@ -176,3 +176,197 @@ export interface HazardsPayload {
     source: string;
   };
 }
+
+export interface LocationAwarenessData {
+  available: boolean;
+  source: string;
+  endpoint: string;
+  fetched_at: string;
+  error: string | null;
+  reason?: string;
+  coordinates: { lat: number; lng: number };
+  region: {
+    provinsi: string | null;
+    kab_kota: string | null;
+  };
+  hazards: {
+    volcano: {
+      name: string | null;
+      krb_level: number | null;
+      krb_label: string;
+      remark: string | null;
+    } | null;
+    volcano_advisory: {
+      name: string | null;
+      remark: string | null;
+      is_provisional: boolean;
+    } | null;
+    ground_movement: {
+      level: string | null;
+      description: string | null;
+      area: string | null;
+      zone: string | null;
+    } | null;
+    earthquake: {
+      class: string | null;
+      mmi_description: string | null;
+      krb_id: string | null;
+    } | null;
+    tsunami: {
+      level: string | null;
+      area: string | null;
+      year: string | null;
+    } | null;
+  };
+  risk_summary: {
+    active_zones_count: number;
+    highest_risk: 'tinggi' | 'menengah' | 'rendah' | 'tidak_terpetakan';
+    has_volcano_krb: boolean;
+    has_ground_movement: boolean;
+    has_earthquake_krb: boolean;
+    has_tsunami_krb: boolean;
+  };
+}
+
+export type AviationColorCode = 'RED' | 'ORANGE' | 'YELLOW' | 'GREEN';
+
+export interface CapAlertDetail {
+  identifier: string;
+  type: 'ven' | 'vona';
+  sent: string | null;
+  effective: string | null;
+  expires: string | null;
+  event: string;
+  urgency: string;
+  severity: string;
+  certainty: string;
+  sender_name: string;
+  headline: string;
+  volcano_name: string;
+  area_desc: string | null;
+  description: string;
+  instructions: string[];
+  web: string | null;
+  alert_level: string | null;
+  level_number: number | null;
+  notice_number: string | null;
+  aviation_color_code: AviationColorCode | null;
+  previous_color_code: AviationColorCode | null;
+  ash_height_m: number | null;
+  ash_color: string | null;
+  ash_direction: string | null;
+  ash_intensity: string | null;
+  amplitude_mm: number | null;
+  duration_s: number | null;
+  smithsonian_id: string | null;
+  lat: number | null;
+  lng: number | null;
+  circle_radius_km: number | null;
+  polygons: [number, number][][];
+}
+
+export interface CapAlertEntry {
+  urn: string;
+  type: 'ven' | 'vona';
+  identifier: string;
+  title: string;
+  volcano_name: string;
+  event: string;
+  status_text: string;
+  alert_level: string | null;
+  level_number: number | null;
+  aviation_color_code: AviationColorCode | null;
+  updated_at: string | null;
+  summary: string;
+  detail_url: string;
+  enriched: boolean;
+  detail: CapAlertDetail | null;
+}
+
+export interface CapVolcanoActivity {
+  volcano_name: string;
+  area_desc: string | null;
+  smithsonian_id: string | null;
+  lat: number | null;
+  lng: number | null;
+  ven_count: number;
+  vona_count: number;
+  total_alerts: number;
+  latest_level_number: number | null;
+  latest_alert_level: string | null;
+  latest_aviation_color: AviationColorCode | null;
+  max_ash_height_m: number | null;
+  max_amplitude_mm: number | null;
+  latest_updated_at: string | null;
+}
+
+export interface CapEruptionTelemetry {
+  identifier: string;
+  type: 'ven' | 'vona';
+  volcano_name: string;
+  sent: string | null;
+  ash_height_m: number | null;
+  ash_color: string | null;
+  ash_direction: string | null;
+  ash_intensity: string | null;
+  amplitude_mm: number | null;
+  duration_s: number | null;
+  aviation_color_code: AviationColorCode | null;
+  alert_level: string | null;
+  level_number: number | null;
+}
+
+export interface CapMapPolygon {
+  identifier: string;
+  volcano_name: string;
+  area_desc: string | null;
+  alert_level: string | null;
+  level_number: number;
+  polygons: [number, number][][];
+}
+
+export interface CapFeedAnalytics {
+  totals: {
+    total_entries: number;
+    ven_count: number;
+    vona_count: number;
+    unique_volcanoes_count: number;
+  };
+  aviation_by_alert: Record<AviationColorCode, number>;
+  aviation_by_volcano: Record<AviationColorCode, number>;
+  volcano_activity: CapVolcanoActivity[];
+  ash_direction_counts: Record<string, number>;
+  eruption_telemetry: CapEruptionTelemetry[];
+  map_polygons: CapMapPolygon[];
+}
+
+export interface CapFeedPayload {
+  available: boolean;
+  source: string;
+  endpoint: string;
+  feed_title: string;
+  feed_updated_at: string | null;
+  fetched_at: string;
+  error: string | null;
+  reason?: string;
+  analytics: CapFeedAnalytics;
+  alerts: CapAlertEntry[];
+}
+
+export interface MapLayersData {
+  available: boolean;
+  source: string;
+  endpoint: string;
+  wms_url: string;
+  wms_version: string;
+  tiled: boolean;
+  workspaces: string[];
+  layers: string[];
+  featured_layers: {
+    id: string;
+    label: string;
+    workspace: string;
+    center: { lat: number; lng: number; zoom: number };
+  }[];
+  fetched_at: string;
+}
