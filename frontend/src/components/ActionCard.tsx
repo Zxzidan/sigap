@@ -84,7 +84,7 @@ export function ActionCard({ card, isOffline = false }: ActionCardProps) {
       ? `/gunung/${card.subject_id}`
       : card.hazard === 'EARTHQUAKE'
       ? `/gempa/${card.subject_id}`
-      : '/belajar';
+      : '/rencana';
 
   return (
     <>

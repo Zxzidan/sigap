@@ -25,7 +25,7 @@ import { StatusBadge } from '@/components/StatusBadge';
 import { useApp } from '@/components/AppProvider';
 import { formatWibTime } from '@/lib/geo';
 
-type OverviewKey = 'beranda' | 'peta' | 'rencana' | 'belajar' | 'kanal';
+type OverviewKey = 'beranda' | 'peta' | 'rencana' | 'kanal';
 
 const APP_OVERVIEW_MODULES: Record<
   OverviewKey,
@@ -83,21 +83,6 @@ const APP_OVERVIEW_MODULES: Record<
       'Takaran air minum, masker, obat lansia, dan perlengkapan anak dihitung otomatis.',
       'Simpan titik kumpul, catatan rute, kontak darurat 112, serta ekspor cetak PDF.',
       'Mode Komunitas menghasilkan ringkasan situasi siap kirim ke grup WhatsApp RT/RW.',
-    ],
-  },
-  belajar: {
-    tab: 'Belajar & Kuis',
-    title: 'Edukasi Bahasa Awam: 4 Level, VONA, KRB & Gempa',
-    summary:
-      'Mengubah istilah teknis vulkanologi dan seismologi menjadi pengetahuan praktis yang bisa dipahami pelajar, warga, hingga lansia dalam hitungan menit.',
-    route: '/belajar',
-    routeLabel: 'Buka Halaman Belajar',
-    badge: 'Edukasi S-10',
-    Icon: BookOpen,
-    highlights: [
-      'Penjelasan lugas arti Level I Normal hingga Level IV Awas disertai warna & ikon.',
-      'Panduan cepat kode warna VONA, alasan zona KRB, serta langkah gempa/tsunami.',
-      'Kuis pemahaman interaktif dengan umpan balik langsung dan tersedia offline.',
     ],
   },
   kanal: {
