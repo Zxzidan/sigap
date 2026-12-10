@@ -178,8 +178,8 @@ export function LocationAwarenessPanel({
               {coordinates.lat.toFixed(4)}, {coordinates.lng.toFixed(4)}
             </span>
           </div>
-          <h2 className="text-lg font-extrabold tracking-tight text-[var(--text)]">
-            Profil 4 Zona Bahaya Geologi di Titik Anda
+          <h2 className="text-lg font-bold tracking-tight text-[var(--text-heading)]">
+            Detail 4 Zona Bahaya Lokasi
           </h2>
           <p className="text-xs sm:text-sm text-[var(--text-muted)] flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="inline-flex items-center gap-1 font-semibold text-[var(--text)]">
@@ -235,8 +235,8 @@ export function LocationAwarenessPanel({
                     {hazards.volcano.krb_label}
                   </span>
                 </div>
-                <p className="text-xs text-[var(--text-muted)] leading-relaxed line-clamp-4">
-                  {hazards.volcano.remark || 'Termasuk dalam Kawasan Rawan Bencana Gunung Api PVMBG.'}
+                <p className="text-xs text-[var(--text-muted)] leading-relaxed">
+                  {hazards.volcano.remark || 'Termasuk Kawasan Rawan Bencana Gunung Api PVMBG.'}
                 </p>
               </div>
             ) : (
@@ -280,8 +280,8 @@ export function LocationAwarenessPanel({
                     </span>
                   )}
                 </div>
-                <p className="text-xs text-[var(--text-muted)] leading-relaxed line-clamp-4">
-                  {hazards.ground_movement.description || 'Zona potensi kerentanan gerakan tanah/longsor PVMBG.'}
+                <p className="text-xs text-[var(--text-muted)] leading-relaxed">
+                  {hazards.ground_movement.description || 'Zona kerentanan gerakan tanah/longsor PVMBG.'}
                 </p>
               </div>
             ) : (
@@ -296,7 +296,7 @@ export function LocationAwarenessPanel({
 
           <div className="pt-3 border-t border-[var(--border)] flex items-center justify-between text-[11px] text-[var(--text-muted)]">
             <span>Wilayah Peta</span>
-            <span className="font-bold text-[var(--text)] truncate max-w-[140px]">
+            <span className="font-bold text-[var(--text)] text-right">
               {hazards.ground_movement?.area || region.provinsi || '-'}
             </span>
           </div>
@@ -320,7 +320,7 @@ export function LocationAwarenessPanel({
                     {hazards.earthquake.class}
                   </span>
                 </div>
-                <p className="text-xs text-[var(--text-muted)] leading-relaxed line-clamp-4">
+                <p className="text-xs text-[var(--text-muted)] leading-relaxed">
                   {hazards.earthquake.mmi_description || 'Kawasan rawan guncangan gempabumi PVMBG.'}
                 </p>
               </div>

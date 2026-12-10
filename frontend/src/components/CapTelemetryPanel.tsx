@@ -296,8 +296,8 @@ export function CapTelemetryPanel({ feed, loading }: CapTelemetryPanelProps) {
                 Diperbarui PVMBG {formatWibTime(feed.feed_updated_at || feed.fetched_at)}
               </span>
             </div>
-            <h2 className="text-lg font-extrabold tracking-tight text-[var(--text)]">
-              Telemetri Erupsi (VEN) & Peringatan Penerbangan (VONA)
+            <h2 className="text-lg font-bold tracking-tight text-[var(--text-heading)]">
+              Telemetri &amp; Kompas Abu CAP
             </h2>
           </div>
 
@@ -536,11 +536,11 @@ export function CapTelemetryPanel({ feed, loading }: CapTelemetryPanelProps) {
       <div className="tb-card overflow-hidden">
         <div className="px-6 py-5 border-b border-[var(--border)] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-0.5">
-            <h3 className="text-base font-extrabold text-[var(--text)]">
-              Aliran Peringatan CAP v1.2 Terbaru ({filteredAlerts.length})
+            <h3 className="text-base font-bold text-[var(--text-heading)]">
+              Feed Peringatan CAP ({filteredAlerts.length})
             </h3>
-            <p className="text-xs sm:text-sm text-[var(--text-muted)]">
-              Klik baris peringatan untuk melihat detail parameter seismograf, tinggi abu, dan instruksi resmi PVMBG.
+            <p className="text-xs text-[var(--text-muted)]">
+              Klik baris untuk detail seismograf &amp; rekomendasi PVMBG.
             </p>
           </div>
 
@@ -639,7 +639,7 @@ export function CapTelemetryPanel({ feed, loading }: CapTelemetryPanelProps) {
                           </span>
                         )}
                       </div>
-                      <p className="text-xs text-[var(--text-muted)] line-clamp-2 leading-relaxed">
+                      <p className="text-xs text-[var(--text-muted)] leading-relaxed">
                         {entry.summary || entry.title}
                       </p>
                     </div>
@@ -695,7 +695,7 @@ export function CapTelemetryPanel({ feed, loading }: CapTelemetryPanelProps) {
                           </div>
                           <div className="rounded-xl bg-[var(--surface)] border border-[var(--border)] p-3">
                             <span className="block text-[11px] text-[var(--text-muted)]">Wilayah & ID</span>
-                            <span className="font-extrabold text-[var(--text)] truncate block">
+                            <span className="font-extrabold text-[var(--text)] block leading-snug">
                               {detail.area_desc || detail.identifier}
                             </span>
                           </div>
