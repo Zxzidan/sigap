@@ -498,7 +498,7 @@ export default function LandingWebsitePage() {
           </div>
 
           <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="p-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] space-y-2">
+            <div className="p-5 rounded-2xl bg-[var(--surface)] shadow-md space-y-2">
               <p className="text-xs font-mono font-bold text-[var(--brand)]">SI · SISTEM INFORMASI</p>
               <h3 className="font-extrabold text-base text-[var(--text)]">Berbasis Sumber Resmi</h3>
               <p className="text-sm text-[var(--text-muted)] leading-relaxed">
@@ -506,7 +506,7 @@ export default function LandingWebsitePage() {
                 MAGMA PVMBG Kementerian ESDM.
               </p>
             </div>
-            <div className="p-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] space-y-2">
+            <div className="p-5 rounded-2xl bg-[var(--surface)] shadow-md space-y-2">
               <p className="text-xs font-mono font-bold text-[var(--brand)]">G · GEOHAZARD</p>
               <h3 className="font-extrabold text-base text-[var(--text)]">Tetap Hidup Tanpa Sinyal</h3>
               <p className="text-sm text-[var(--text-muted)] leading-relaxed">
@@ -514,7 +514,7 @@ export default function LandingWebsitePage() {
                 terbuka saat jaringan terputus.
               </p>
             </div>
-            <div className="p-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] space-y-2">
+            <div className="p-5 rounded-2xl bg-[var(--surface)] shadow-md space-y-2">
               <p className="text-xs font-mono font-bold text-[var(--brand)]">AP · AKSI PERSONAL</p>
               <h3 className="font-extrabold text-base text-[var(--text)]">Inklusif untuk Keluarga</h3>
               <p className="text-sm text-[var(--text-muted)] leading-relaxed">
