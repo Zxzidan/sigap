@@ -1,6 +1,11 @@
-const CACHE_NAME = 'sigap-v15';
+const CACHE_NAME = 'sigap-v20';
 const APP_SHELL = [
   '/',
+  '/tentang',
+  '/overview',
+  '/perbandingan',
+  '/fitur',
+  '/cara-kerja',
   '/beranda',
   '/zona-aksi',
   '/peringatan',
