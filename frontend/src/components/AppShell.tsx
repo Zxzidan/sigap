@@ -28,7 +28,16 @@ import { SimulationRibbon } from './SimulationRibbon';
 import { ToastBanner } from './ToastBanner';
 import { useApp } from './AppProvider';
 
-const PUBLIC_PAGES = ['/', '/login', '/register'];
+const PUBLIC_PAGES = [
+  '/',
+  '/tentang',
+  '/overview',
+  '/perbandingan',
+  '/fitur',
+  '/cara-kerja',
+  '/login',
+  '/register',
+];
 
 function getPageTitle(pathname: string): string {
   if (pathname.startsWith('/beranda')) return 'Dashboard';
@@ -186,7 +195,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="px-5 pt-6 pb-4 flex flex-col flex-1 overflow-y-auto">
           {/* Brand Header inside Sidebar */}
           <div className="flex items-center justify-between gap-2 px-1 mb-8">
-            <Link href="/" className="flex items-center gap-2.5 min-w-0">
+            <Link href="/tentang" className="flex items-center gap-2.5 min-w-0">
               <Logo size={36} />
               <div className="leading-tight min-w-0">
                 <span className="font-extrabold text-base sm:text-lg tracking-tight text-[var(--text)] block">
